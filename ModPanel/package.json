@@ -1,6 +1,6 @@
 {
   "name": "modpanel-roll20",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Roll20 API Mod: the companion to the Mod Panel for Roll20 browser extension, with test cards, a Help handout and a tagging API for other Mods.",
   "private": true,
   "type": "module",

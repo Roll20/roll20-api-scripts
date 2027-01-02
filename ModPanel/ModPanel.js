@@ -4,15 +4,15 @@
  * ------------------------------------------------
  * Name: ModPanel
  * Script: ModPanel.js
- * Version: 1.0.0
- * Built: 2026-12-26T03:56:09.522Z
+ * Version: 1.0.1
+ * Built: 2027-01-02T08:34:03.668Z
  */
 const ModPanelMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'ModPanel';
-  const SCRIPT_VERSION = '1.0.0';
+  const SCRIPT_VERSION = '1.0.1';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -417,13 +417,14 @@ const ModPanelMod = (() => {
    *
    * @param {Array<{label: string, labelHtml?: string, value?: string, buttons?: Array<object|null|undefined>}>} rows
    *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; buttons from button().
-   * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
+   * @param {{widths?: number[], valuePx?: number, lines?: number, rtl?: boolean}} [layout] Button column widths in pixels,
    *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
    * @returns {string} HTML table.
    */
-  function buildButtonRows(rows, layout = {}) {
+  function buildButtonRows$1(rows, layout = {}) {
     const widths = layout.widths || [VALUE_BUTTON_PX];
     const valuePx = layout.valuePx || 0;
+    const end = layout.rtl ? 'left' : 'right';
     const lines =
       layout.lines ||
       Math.max(
@@ -438,11 +439,11 @@ const ModPanelMod = (() => {
     const body = rows.map((row) => {
       const label = row.labelHtml ?? escapeHtml(row.label);
       const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${label}</td>`,
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-${end}:4px;border:none">${label}</td>`,
       ];
       if (valuePx) {
         cells.push(
-          `<td style="width:${valuePx}px;text-align:right;white-space:nowrap;vertical-align:middle;padding-right:6px;border:none">${row.value || ''}</td>`
+          `<td style="width:${valuePx}px;text-align:${end};white-space:nowrap;vertical-align:middle;padding-${end}:6px;border:none">${row.value || ''}</td>`
         );
       }
       widths.forEach((w, i) => {
@@ -456,418 +457,6 @@ const ModPanelMod = (() => {
       return `<tr>${cells.join('')}</tr>`;
     });
     return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
-  }
-
-  // The Mod Panel marker: a hidden span that tells the Mod Panel for Roll20
-  // browser extension to move a card from chat into its side panel.
-  //
-  //   <span style="display:none">MODPANEL|<mod>|<key>|<title></span>
-  //
-  // mod groups the cards; a card with a key replaces the earlier card with the
-  // same mod and key; cards with no key stack; the title is shown in the
-  // panel's card header. Without the extension the span is invisible.
-
-  /**
-   * Keeps an id to letters, digits, "-" and "_", at most MAX_MARKER_ID long.
-   *
-   * @param {*} value Mod id or key.
-   * @returns {string} Clean id (may be empty).
-   */
-  function cleanId(value) {
-    if (value === null || value === undefined) {
-      return '';
-    }
-    return String(value)
-      .slice(0, MAX_MARKER_INPUT)
-      .replaceAll(/[^\w-]/g, '')
-      .slice(0, MAX_MARKER_ID);
-  }
-
-  /**
-   * Makes a title safe for the marker: one line, no "|", HTML-escaped, and
-   * with "[", "]" and "*" written as entities, so Roll20 never reads "[[…]]"
-   * as an inline roll, "[text](link)" as a link or "*…*" as italics.
-   *
-   * @param {*} value Title.
-   * @returns {string} Escaped title.
-   */
-  function cleanTitle(value) {
-    if (value === null || value === undefined) {
-      return '';
-    }
-    const text = String(value)
-      .slice(0, MAX_MARKER_INPUT)
-      .replaceAll('|', ' ')
-      .replaceAll(/\s+/g, ' ')
-      .trim()
-      .slice(0, MAX_MARKER_TITLE)
-      .trim();
-    return escapeHtml(text)
-      .replaceAll('[', '&#91;')
-      .replaceAll(']', '&#93;')
-      .replaceAll('*', '&#42;');
-  }
-
-  /**
-   * Builds the hidden marker span for a card.
-   *
-   * @param {string} mod Mod id: groups the cards in the panel.
-   * @param {string} [key] Cards with the same mod and key replace each other.
-   * @param {string} [title] Shown in the panel's card header.
-   * @returns {string} The span, or an empty string when the mod id is empty.
-   */
-  function tag(mod, key = '', title = '') {
-    const modId = cleanId(mod);
-    if (!modId) {
-      return '';
-    }
-    return `<span style="display:none">${MARKER_PREFIX}|${modId}|${cleanId(key)}|${cleanTitle(title)}</span>`;
-  }
-
-  // Chat cards and one-line messages in the house style. Every card ModPanel
-  // whispers carries its own Mod Panel marker (mod id "modpanel"), so the
-  // extension shows it in the panel; a card with a key replaces the one before.
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every card header (house style).
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // A one-line message: a small card with its own background and text colour,
-  // so it reads the same in Roll20's light and dark themes.
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    'margin:2px 0',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-    'font-size:0.92em',
-  ].join(';');
-
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  /**
-   * Returns the whisper target for a player: `gm` for every GM (or when no
-   * player is given), or the player's display name in double quotes.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string|null} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player || playerIsGM(playerId)) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @param {string} [markerHtml=''] The Mod Panel marker, from tag().
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body, markerHtml = '') {
-    const icon = `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`;
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      markerHtml,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Sends a styled card, marked for Mod Panel for Roll20, whispered to a player, or to
-   * every GM when no player (or a GM) is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @param {{key?: string, panelTitle?: string}} [panel] Mod Panel key (cards
-   *   with a key replace each other; cards without one stack) and title (the
-   *   card's title when left out).
-   * @returns {void}
-   */
-  function whisper(playerId, title, content, panel = {}) {
-    const body = Array.isArray(content) ? content.join('') : content;
-    const marker = tag(PANEL_MOD_ID, panel.key || '', panel.panelTitle ?? title);
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body, marker)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends a styled card to everyone. It has no marker, so it stays in chat
-   * unless the extension is set to include Mods' public messages.
-   *
-   * @param {string} title Card header text.
-   * @param {string} body HTML body content.
-   * @returns {void}
-   */
-  function broadcast(title, body) {
-    sendChat(SCRIPT_NAME, buildCard(title, body));
-  }
-
-  /**
-   * Builds a one-line message: a small box with its own colours.
-   *
-   * @param {string} html Trusted HTML.
-   * @returns {string} HTML string.
-   */
-  function buildLine(html) {
-    return `<div style="${LINE_STYLE}">${html}</div>`;
-  }
-
-  /**
-   * Sends a one-line message with no marker, from a second sender name and kept
-   * in the chat archive, as an existing Mod would send it.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} html Trusted HTML.
-   * @returns {void}
-   */
-  function whisperPlain(playerId, html) {
-    sendChat(PLAIN_SENDER, `/w ${whisperTarget(playerId)} ${buildLine(html)}`);
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM), marked for the panel
-   * with no key, so notices stack.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const marker = tag(PANEL_MOD_ID, '', SCRIPT_NAME);
-    const html = `<div style="${style}">${marker}<strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Describes a primary action button, for buildButtonGrid or buildButtonRows.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button from button().
-   */
-  function buildButton(label, command) {
-    return button(label, command, { primary: true });
-  }
-
-  /**
-   * Describes a secondary action button, for buildButtonGrid or buildButtonRows.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button from button().
-   */
-  function buildSecondaryButton(label, command) {
-    return button(label, command);
-  }
-
-  /**
-   * Builds a line of small print.
-   *
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds one entry of a command list: the command in the accent colour, with
-   * what it does underneath.
-   *
-   * @param {string} command Command text (escaped).
-   * @param {string} description What it does (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildCommandHelp(command, description) {
-    return [
-      `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
-      `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
-    ].join('');
-  }
-
-  // Shared look and saving for ModPanel's handouts.
-
-  const STYLE = {
-    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
-    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
-    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
-    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
-    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
-    p: `color:${COLOR_TEXT};margin:6px 0;`,
-    li: `color:${COLOR_TEXT};margin:3px 0;`,
-    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
-    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
-    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
-    code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
-    pre: `font-family:monospace;font-size:0.88em;color:#ffd58a;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};border-left:3px solid ${COLOR_ACCENT};border-radius:3px;padding:6px 8px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;`,
-    link: `color:${COLOR_ACCENT};`,
-    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
-  };
-
-  /**
-   * Builds a handout's header: the title (escaped) and a line of small print
-   * under it (escaped). The Mod's icon is the handout's journal avatar, so the
-   * header does not repeat it.
-   *
-   * @param {string} title Title text.
-   * @param {string} subtitle Small print.
-   * @returns {string} HTML.
-   */
-  function handoutHeader(title, subtitle) {
-    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
-  }
-
-  /**
-   * Builds a table.
-   *
-   * @param {string[]} headings Column headings (escaped).
-   * @param {string[][]} rows Row cells (trusted HTML).
-   * @returns {string} HTML.
-   */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
-    const body = rows
-      .map(
-        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
-      )
-      .join('');
-    return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-  }
-
-  /**
-   * Builds a list from a translated array.
-   *
-   * @param {*} items Strings.
-   * @param {boolean} [ordered] Numbered list.
-   * @returns {string} HTML.
-   */
-  function list(items, ordered = false) {
-    const tag = ordered ? 'ol' : 'ul';
-    const lis = (Array.isArray(items) ? items : [])
-      .map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`)
-      .join('');
-    return `<${tag}>${lis}</${tag}>`;
-  }
-
-  /**
-   * Builds a block of code (escaped).
-   *
-   * @param {string} code Code text.
-   * @returns {string} HTML.
-   */
-  function codeBlock(code) {
-    return `<div style="${STYLE.pre}">${escapeHtml(code)}</div>`;
-  }
-
-  /**
-   * Gives the Help handout the journal icon, so a handout made before the icon
-   * (or by an older version) gets it at start-up.
-   *
-   * @returns {number} How many handouts were changed.
-   */
-  function ensureHandoutIcons() {
-    let changed = 0;
-    for (const handout of findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })) {
-      if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
-        handout.set('avatar', HANDOUT_ICON);
-        changed += 1;
-      }
-    }
-    return changed;
-  }
-
-  /**
-   * Creates or updates a GM-only handout, removing duplicates with the same name.
-   *
-   * @param {string} name Handout name.
-   * @param {string} html Notes HTML.
-   * @returns {object|null} The handout.
-   */
-  function upsertHandout(name, html) {
-    const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
-    const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
-    if (!handout) {
-      return null;
-    }
-    if (handout.get('inplayerjournals')) {
-      handout.set('inplayerjournals', '');
-    }
-    if (handout.get('controlledby')) {
-      handout.set('controlledby', '');
-    }
-    if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
-      handout.set('avatar', HANDOUT_ICON);
-    }
-    handout.set('notes', html);
-    for (const dup of duplicates) {
-      dup.remove();
-    }
-    return handout;
-  }
-
-  /**
-   * Returns a handout's link for chat.
-   *
-   * @param {object} handout Roll20 handout.
-   * @param {string} label Text.
-   * @returns {string} HTML anchor.
-   */
-  function journalLink(handout, label) {
-    return handout
-      ? `<a href="http://journal.roll20.net/handout/${handout.id}" style="${STYLE.link}">${escapeHtml(label)}</a>`
-      : escapeHtml(label);
   }
 
   const TRANSLATION$n = {
@@ -5901,7 +5490,7 @@ const ModPanelMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -5959,15 +5548,74 @@ const ModPanelMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // An option such as --dry-run or +name (not a hyphen inside a word).
+  const OPTION_IN_TEXT = /(?<![\p{L}\p{N}])[+-]{1,2}[a-z][\w-]*/giu;
+
+  // A chat command with the plain words after it.
+  const COMMAND_IN_TEXT = /![a-z][\w-]*(?: [a-z][\w-]*)*/gi;
+
+  /**
+   * Returns the CSS that keeps code left to right in a right-to-left locale.
+   *
+   * @param {string} locale Locale code.
+   * @returns {string} CSS declarations, empty for left-to-right locales.
+   */
+  function getCodeDirectionStyle(locale) {
+    return isRtl(locale) ? LTR_CODE_STYLE : '';
+  }
+
+  /**
+   * Keeps the chat commands shown in a message or handout left to right, so a
+   * right-to-left language does not move a command's "!" to its far end. Other
+   * languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+    const spans = (text) => text.replaceAll(OPTION_IN_TEXT, ltr).replaceAll(COMMAND_IN_TEXT, ltr);
+    let inCode = false;
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (tag === 'code' || tag === '/code') {
+        inCode = tag === 'code';
+      }
+      const opened = inCode && tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+      return `<${opened}>${inCode ? text : spans(text)}`;
+    });
+    return spans(start) + parts.join('');
   }
 
   /**
@@ -5994,6 +5642,72 @@ const ModPanelMod = (() => {
     }
 
     return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  }
+
+  // The Mod Panel marker: a hidden span that tells the Mod Panel for Roll20
+  // browser extension to move a card from chat into its side panel.
+  //
+  //   <span style="display:none">MODPANEL|<mod>|<key>|<title></span>
+  //
+  // mod groups the cards; a card with a key replaces the earlier card with the
+  // same mod and key; cards with no key stack; the title is shown in the
+  // panel's card header. Without the extension the span is invisible.
+
+  /**
+   * Keeps an id to letters, digits, "-" and "_", at most MAX_MARKER_ID long.
+   *
+   * @param {*} value Mod id or key.
+   * @returns {string} Clean id (may be empty).
+   */
+  function cleanId(value) {
+    if (value === null || value === undefined) {
+      return '';
+    }
+    return String(value)
+      .slice(0, MAX_MARKER_INPUT)
+      .replaceAll(/[^\w-]/g, '')
+      .slice(0, MAX_MARKER_ID);
+  }
+
+  /**
+   * Makes a title safe for the marker: one line, no "|", HTML-escaped, and
+   * with "[", "]" and "*" written as entities, so Roll20 never reads "[[…]]"
+   * as an inline roll, "[text](link)" as a link or "*…*" as italics.
+   *
+   * @param {*} value Title.
+   * @returns {string} Escaped title.
+   */
+  function cleanTitle(value) {
+    if (value === null || value === undefined) {
+      return '';
+    }
+    const text = String(value)
+      .slice(0, MAX_MARKER_INPUT)
+      .replaceAll('|', ' ')
+      .replaceAll(/\s+/g, ' ')
+      .trim()
+      .slice(0, MAX_MARKER_TITLE)
+      .trim();
+    return escapeHtml(text)
+      .replaceAll('[', '&#91;')
+      .replaceAll(']', '&#93;')
+      .replaceAll('*', '&#42;');
+  }
+
+  /**
+   * Builds the hidden marker span for a card.
+   *
+   * @param {string} mod Mod id: groups the cards in the panel.
+   * @param {string} [key] Cards with the same mod and key replace each other.
+   * @param {string} [title] Shown in the panel's card header.
+   * @returns {string} The span, or an empty string when the mod id is empty.
+   */
+  function tag(mod, key = '', title = '') {
+    const modId = cleanId(mod);
+    if (!modId) {
+      return '';
+    }
+    return `<span style="display:none">${MARKER_PREFIX}|${modId}|${cleanId(key)}|${cleanTitle(title)}</span>`;
   }
 
   // Persistent state: settings and one-time notices.
@@ -6143,6 +5857,390 @@ const ModPanelMod = (() => {
     s.notices.useroptions = applied;
   }
 
+  // Chat cards and one-line messages in the house style. Every card ModPanel
+  // whispers carries its own Mod Panel marker (mod id "modpanel"), so the
+  // extension shows it in the panel; a card with a key replaces the one before.
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // A one-line message: a small card with its own background and text colour,
+  // so it reads the same in Roll20's light and dark themes.
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    'margin:2px 0',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+    'font-size:0.92em',
+  ].join(';');
+
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  /**
+   * Adds the language's text direction to the style of a card or message. It
+   * goes last, as the card's own text-align would win otherwise.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} CSS declarations, unchanged for left-to-right languages.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getConfig().language);
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Keeps the commands in a message left to right. Never give it a marker, as
+   * the extension reads that text as it is.
+   *
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML, unchanged for left-to-right languages.
+   */
+  const ltrCode = (html) => keepCodeLtr(html, getConfig().language);
+
+  /**
+   * Lays out rows of a label and its buttons, in the language's direction.
+   *
+   * @param {object[]} rows Rows, as for buildButtonRows() in buttons.js.
+   * @param {object} [layout] Layout, as for buildButtonRows() in buttons.js.
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    return buildButtonRows$1(rows, { ...layout, rtl: isRtl(getConfig().language) });
+  }
+
+  /**
+   * Returns the whisper target for a player: `gm` for every GM (or when no
+   * player is given), or the player's display name in double quotes.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string|null} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player || playerIsGM(playerId)) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @param {string} [markerHtml=''] The Mod Panel marker, from tag().
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body, markerHtml = '') {
+    const icon = `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`;
+    return [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      markerHtml,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${ltrCode(escapeHtml(title))}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${ltrCode(body)}</div>`,
+      '</div>',
+    ].join('');
+  }
+
+  /**
+   * Sends a styled card, marked for Mod Panel for Roll20, whispered to a player, or to
+   * every GM when no player (or a GM) is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @param {{key?: string, panelTitle?: string}} [panel] Mod Panel key (cards
+   *   with a key replace each other; cards without one stack) and title (the
+   *   card's title when left out).
+   * @returns {void}
+   */
+  function whisper(playerId, title, content, panel = {}) {
+    const body = Array.isArray(content) ? content.join('') : content;
+    const marker = tag(PANEL_MOD_ID, panel.key || '', panel.panelTitle ?? title);
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body, marker)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends a styled card to everyone. It has no marker, so it stays in chat
+   * unless the extension is set to include Mods' public messages.
+   *
+   * @param {string} title Card header text.
+   * @param {string} body HTML body content.
+   * @returns {void}
+   */
+  function broadcast(title, body) {
+    sendChat(SCRIPT_NAME, buildCard(title, body));
+  }
+
+  /**
+   * Builds a one-line message: a small box with its own colours.
+   *
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML string.
+   */
+  function buildLine(html) {
+    return `<div style="${directed(LINE_STYLE)}">${ltrCode(html)}</div>`;
+  }
+
+  /**
+   * Sends a one-line message with no marker, from a second sender name and kept
+   * in the chat archive, as an existing Mod would send it.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} html Trusted HTML.
+   * @returns {void}
+   */
+  function whisperPlain(playerId, html) {
+    sendChat(PLAIN_SENDER, `/w ${whisperTarget(playerId)} ${buildLine(html)}`);
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM), marked for the panel
+   * with no key, so notices stack.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    const marker = tag(PANEL_MOD_ID, '', SCRIPT_NAME);
+    const html = `<div style="${directed(style)}">${marker}${ltrCode(`<strong>${escapeHtml(message)}</strong>${hintHtml}`)}</div>`;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Describes a primary action button, for buildButtonGrid or buildButtonRows.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button from button().
+   */
+  function buildButton(label, command) {
+    return button(label, command, { primary: true });
+  }
+
+  /**
+   * Describes a secondary action button, for buildButtonGrid or buildButtonRows.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button from button().
+   */
+  function buildSecondaryButton(label, command) {
+    return button(label, command);
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds one entry of a command list: the command in the accent colour, with
+   * what it does underneath.
+   *
+   * @param {string} command Command text (escaped).
+   * @param {string} description What it does (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildCommandHelp(command, description) {
+    // The whole line, as [a|b] would swap places with the words before it.
+    const ltr = isRtl(getConfig().language) ? ';direction:ltr;text-align:right' : '';
+    return [
+      `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word${ltr}">${escapeHtml(command)}</div>`,
+      `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
+    ].join('');
+  }
+
+  // Shared look and saving for ModPanel's handouts.
+
+  const STYLE = {
+    outer: `background:${COLOR_CARD_BG_BOTTOM};color:${COLOR_TEXT};padding:14px 18px;border:1px solid ${COLOR_BORDER};border-radius:6px;font-family:Arial,sans-serif;line-height:1.5;`,
+    header: `background:${COLOR_HEADER_BG};padding:12px;border-radius:4px;text-align:center;border-bottom:3px solid ${COLOR_ACCENT};margin-bottom:12px;`,
+    h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
+    subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
+    h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
+    p: `color:${COLOR_TEXT};margin:6px 0;`,
+    li: `color:${COLOR_TEXT};margin:3px 0;`,
+    table: 'width:100%;border-collapse:collapse;margin:6px 0;font-size:0.92em;',
+    th: `background:${COLOR_HEADER_BG};color:${COLOR_HEADER_TEXT};padding:5px 8px;text-align:left;border:1px solid ${COLOR_BORDER};`,
+    td: `padding:5px 8px;border:1px solid ${COLOR_BORDER};vertical-align:top;color:${COLOR_TEXT};`,
+    code: 'font-family:monospace;color:#ffd58a;white-space:nowrap;',
+    pre: `font-family:monospace;font-size:0.88em;color:#ffd58a;background:${COLOR_HEADER_BG};border:1px solid ${COLOR_BORDER};border-left:3px solid ${COLOR_ACCENT};border-radius:3px;padding:6px 8px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;`,
+    link: `color:${COLOR_ACCENT};`,
+    footer: `color:${COLOR_MUTED};font-size:0.85em;text-align:center;margin-top:16px;border-top:1px solid ${COLOR_BORDER};padding-top:8px;`,
+  };
+
+  /**
+   * Builds a handout's header: the title (escaped) and a line of small print
+   * under it (escaped). The Mod's icon is the handout's journal avatar, so the
+   * header does not repeat it.
+   *
+   * @param {string} title Title text.
+   * @param {string} subtitle Small print.
+   * @returns {string} HTML.
+   */
+  function handoutHeader(title, subtitle) {
+    return `<div style="${STYLE.header}"><h1 style="${STYLE.h1}">${escapeHtml(title)}</h1><p style="${STYLE.subtitle}">${escapeHtml(subtitle)}</p></div>`;
+  }
+
+  /**
+   * Builds a table.
+   *
+   * @param {string[]} headings Column headings (escaped).
+   * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string} locale Locale code, for the side the headings are on.
+   * @returns {string} HTML.
+   */
+  function table(headings, rows, locale) {
+    const th = `${STYLE.th}${getDirectionStyle(locale)}`;
+    const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
+    const body = rows
+      .map(
+        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
+      )
+      .join('');
+    return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  /**
+   * Builds a list from a translated array.
+   *
+   * @param {*} items Strings.
+   * @param {boolean} [ordered] Numbered list.
+   * @returns {string} HTML.
+   */
+  function list(items, ordered = false) {
+    const tag = ordered ? 'ol' : 'ul';
+    const lis = (Array.isArray(items) ? items : [])
+      .map((item) => `<li style="${STYLE.li}">${escapeHtml(item)}</li>`)
+      .join('');
+    return `<${tag}>${lis}</${tag}>`;
+  }
+
+  /**
+   * Builds a block of code (escaped).
+   *
+   * @param {string} code Code text.
+   * @param {string} locale Locale code of the text around it.
+   * @returns {string} HTML.
+   */
+  function codeBlock(code, locale) {
+    const ltr = isRtl(locale) ? 'direction:ltr;text-align:left;' : '';
+    return `<div style="${STYLE.pre}${ltr}">${escapeHtml(code)}</div>`;
+  }
+
+  /**
+   * Gives the Help handout the journal icon, so a handout made before the icon
+   * (or by an older version) gets it at start-up.
+   *
+   * @returns {number} How many handouts were changed.
+   */
+  function ensureHandoutIcons() {
+    let changed = 0;
+    for (const handout of findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })) {
+      if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+        handout.set('avatar', HANDOUT_ICON);
+        changed += 1;
+      }
+    }
+    return changed;
+  }
+
+  /**
+   * Creates or updates a GM-only handout, removing duplicates with the same name.
+   *
+   * @param {string} name Handout name.
+   * @param {string} html Notes HTML.
+   * @returns {object|null} The handout.
+   */
+  function upsertHandout(name, html) {
+    const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
+    const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
+    if (!handout) {
+      return null;
+    }
+    if (handout.get('inplayerjournals')) {
+      handout.set('inplayerjournals', '');
+    }
+    if (handout.get('controlledby')) {
+      handout.set('controlledby', '');
+    }
+    if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
+      handout.set('avatar', HANDOUT_ICON);
+    }
+    handout.set('notes', html);
+    for (const dup of duplicates) {
+      dup.remove();
+    }
+    return handout;
+  }
+
+  /**
+   * Returns a handout's link for chat.
+   *
+   * @param {object} handout Roll20 handout.
+   * @param {string} label Text.
+   * @returns {string} HTML anchor.
+   */
+  function journalLink(handout, label) {
+    return handout
+      ? `<a href="http://journal.roll20.net/handout/${handout.id}" style="${STYLE.link}">${escapeHtml(label)}</a>`
+      : escapeHtml(label);
+  }
+
   // The Help handout (GM only).
 
   // Width of a language code button in the Help handout's Languages table.
@@ -6221,7 +6319,8 @@ const ModPanelMod = (() => {
     const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
     const raw = (key) => tRaw(`handout.${key}`, lang);
     const p = (key) => `<p style="${STYLE.p}">${h(key)}</p>`;
-    const code = (text) => `<span style="${STYLE.code}">${escapeHtml(text)}</span>`;
+    const code = (text) =>
+      `<span style="${STYLE.code}${getCodeDirectionStyle(lang)}">${escapeHtml(text)}</span>`;
     const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
     const commands = HELP_COMMANDS.map(([text, key]) => [
       code(`${COMMAND} ${text}`.trim()),
@@ -6238,20 +6337,21 @@ const ModPanelMod = (() => {
       escapeHtml(l.nativeName || l.name),
     ]);
     const { maintainer } = AUTHOR_LINKS;
-    return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
+    const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, `${t('handout.versionLabel', lang)} ${SCRIPT_VERSION} • ${t('handout.subtitle', lang)}`)}
     ${section('overview', p('overview.body') + p('overview.unchanged'))}
     ${section('install', p('install.stores') + buildStoreList() + list(raw('install.steps'), true) + p('install.update') + p('install.mod'))}
     ${section('using', list(raw('using.points')))}
     ${section('testing', p('testing.intro') + list(raw('testing.points')))}
-    ${section('authors', p('authors.intro') + codeBlock(MARKER_EXAMPLE) + list(raw('authors.points')) + p('authors.apiIntro') + codeBlock(API_EXAMPLE) + p('authors.fallbackIntro') + codeBlock(FALLBACK_EXAMPLE))}
+    ${section('authors', p('authors.intro') + codeBlock(MARKER_EXAMPLE, lang) + list(raw('authors.points')) + p('authors.apiIntro') + codeBlock(API_EXAMPLE, lang) + p('authors.fallbackIntro') + codeBlock(FALLBACK_EXAMPLE, lang))}
     ${section('privacy', p('privacy.body'))}
-    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands)}`)}
-    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings)}`)}
-    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales)}`)}
+    ${section('commands', `${p('commands.intro')}${table([t('handout.commands.colCommand', lang), t('handout.commands.colDesc', lang)], commands, lang)}`)}
+    ${section('settings', `${p('settings.intro')}${table([t('handout.settings.colKey', lang), t('handout.settings.colName', lang), t('handout.settings.colDesc', lang)], settings, lang)}`)}
+    ${section('languages', `<p style="${STYLE.p}">${h('languages.body')} ${h('languages.switch')}</p>${table([t('handout.languages.colCode', lang), t('handout.languages.colName', lang), t('handout.languages.colNative', lang)], locales, lang)}`)}
     ${section('credits', `<p style="${STYLE.p}">${h('credits.maintainer')} <a href="${maintainer.profile}" style="${STYLE.link}">${maintainer.name}</a> • <a href="${maintainer.github}" style="${STYLE.link}">GitHub</a></p>`)}
     <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer')}</div>
   </div>`;
+    return keepCodeLtr(html, lang);
   }
 
   /**
