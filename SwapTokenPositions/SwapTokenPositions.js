@@ -5,7 +5,7 @@
  * Name: SwapTokenPositions
  * Script: SwapTokenPositions.js
  * Version: 2.2.0
- * Built: 2027-01-02T09:01:26.568Z
+ * Built: 2027-01-02T15:41:21.661Z
  */
 const SwapTokenPositionsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SwapTokenPositionsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SwapTokenPositions';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2027-01-02T09:01:26.568Z';
+  const SCRIPT_LAST_UPDATED = '2027-01-02T15:41:21.661Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -59,6 +59,10 @@ const SwapTokenPositionsMod = (() => {
 
   const TIME_MIN = 0;
   const TIME_MAX = 10;
+  // How long tokens moved out of sight stay hidden, at least. A player's screen
+  // still slides a token to its new place for about 0.85 seconds after a move the
+  // player could not see, and would show that if the token came back sooner.
+  const HIDDEN_MOVE_MS = 1200;
 
   const ALLOWED_TRAVEL_FX = [
     'none',
@@ -7780,7 +7784,10 @@ const SwapTokenPositionsMod = (() => {
       buildSectionLabel(t('menu.look', lang)),
       rows(SWAP_KEYS),
       buildButtonGrid([
-        buildButton(t('buttons.savePreset', lang), `${COMMAND} --save --preset ${presetQuery}`),
+        buildButton(
+          t('buttons.savePreset', lang),
+          `${COMMAND} --set preset ${presetQuery} --settings`
+        ),
       ]),
       buildSectionLabel(t('menu.access', lang)),
       rows(access),
@@ -7805,11 +7812,13 @@ const SwapTokenPositionsMod = (() => {
    */
   function showHelp(playerId, isGM) {
     const lang = getLang();
+    const rebuild = `${COMMAND} --rebuild-handouts`;
     const link = (kind) =>
-      `<a href="${handoutTarget(kind, `${COMMAND} --rebuild-handouts`)}" style="color:inherit">${escapeHtml(handoutName(kind, lang))}</a>`;
+      `<a href="${handoutTarget(kind, rebuild)}" style="color:inherit">${escapeHtml(handoutName(kind, lang))}</a>`;
     const rows = [...COMMAND_LIST, ...(isGM ? GM_COMMAND_LIST : [])].map(([options, key]) => {
       const command = escapeForChat(`${COMMAND} ${options}`.trim());
-      return `<div style="margin-bottom:4px"><code>${command}</code> – ${escapeHtml(t(`help.${key}`, lang))}</div>`;
+      const description = escapeHtml(t(`help.${key}`, lang));
+      return `<div style="margin-bottom:4px"><code>${command}</code> – ${description}</div>`;
     });
     const handouts = [
       buildDivider(),
@@ -7967,7 +7976,8 @@ const SwapTokenPositionsMod = (() => {
       '--token1 "Goblin A" --token2 "Goblin B"',
       '--token1 @{selected|token_id} --token2 @{target|token_id} --preset portal',
     ]
-      .map((options) => `<li style="${STYLE.li}">${code(`${COMMAND} ${options}`)}</li>`)
+      .map((options) => code(`${COMMAND} ${options}`))
+      .map((example) => `<li style="${STYLE.li}">${example}</li>`)
       .join('');
     const credits = [
       `${escapeHtml(text('credits.author'))} ${link(AUTHOR_LINKS.profile, AUTHOR_LINKS.name)}`,
@@ -8045,7 +8055,7 @@ const SwapTokenPositionsMod = (() => {
       btn('buttons.menu', '--menu', false),
       btn('buttons.settings', '--settings'),
       btn('buttons.help', '--help'),
-      btn('buttons.savePreset', `--save --preset ${presetQuery}`),
+      btn('buttons.savePreset', `--set preset ${presetQuery} --settings`),
       btn('buttons.installMacro', '--install-macro'),
       btn('buttons.checkSettings', '--check-settings'),
     ];
@@ -8292,15 +8302,45 @@ const SwapTokenPositionsMod = (() => {
   }
 
   /**
-   * Resolves live tokens and handles missing-token failures consistently.
+   * Puts back whichever token is left when the other one was deleted mid-swap.
+   * In a hidden swap, one that had already moved stays hidden until players
+   * cannot see it slide back.
    *
-   * @param {{token1Id:string, token2Id:string, msg:object}} context Token ids and message context.
+   * @param {object} context Token IDs and starting positions, and the starting
+   *   layers when the swap hides the tokens.
+   * @returns {void}
+   */
+  function returnSurvivor({ token1Id, token2Id, pos1, pos2, layer1, layer2 }) {
+    for (const [id, { left, top }, layer] of [
+      [token1Id, pos1, layer1],
+      [token2Id, pos2, layer2],
+    ]) {
+      const token = getObj('graphic', id);
+      if (!token) {
+        continue;
+      }
+      const hasMoved = token.get('left') !== left || token.get('top') !== top;
+      token.set({ left, top });
+      if (layer && hasMoved) {
+        setTimeout(() => getObj('graphic', id)?.set({ layer }), HIDDEN_MOVE_MS);
+      } else if (layer) {
+        token.set({ layer });
+      }
+    }
+  }
+
+  /**
+   * Resolves live tokens. When one is gone, cancels the swap and puts the other
+   * one back where it started.
+   *
+   * @param {object} context Token IDs, starting positions and layers, and the message.
    * @param {(tokens:{token1:object, token2:object})=>void} callback Work to execute when tokens are live.
    * @returns {boolean} True when callback ran; false when tokens were missing.
    */
   function withLiveTokens(context, callback) {
     const livePair = getLiveTokenPair(context.token1Id, context.token2Id);
     if (!livePair) {
+      returnSurvivor(context);
       refuse$1(context.msg, 'cancelled');
       return false;
     }
@@ -8392,6 +8432,7 @@ const SwapTokenPositionsMod = (() => {
 
     const token1Id = token1.get('_id');
     const token2Id = token2.get('_id');
+    const context = { token1Id, token2Id, pos1, pos2, msg };
     // Roll20 can coalesce very frequent token updates. Use paced, fixed steps so
     // travel visibly spans the configured duration.
     const maxTickMs = 120;
@@ -8409,13 +8450,10 @@ const SwapTokenPositionsMod = (() => {
       const nextToken2Top = pos2.top + (pos1.top - pos2.top) * progress;
 
       if (
-        !withLiveTokens(
-          { token1Id, token2Id, msg },
-          ({ token1: liveToken1, token2: liveToken2 }) => {
-            liveToken1.set({ left: nextToken1Left, top: nextToken1Top });
-            liveToken2.set({ left: nextToken2Left, top: nextToken2Top });
-          }
-        )
+        !withLiveTokens(context, ({ token1: liveToken1, token2: liveToken2 }) => {
+          liveToken1.set({ left: nextToken1Left, top: nextToken1Top });
+          liveToken2.set({ left: nextToken2Left, top: nextToken2Top });
+        })
       ) {
         return;
       }
@@ -8446,9 +8484,10 @@ const SwapTokenPositionsMod = (() => {
   function performSwap(token1, token2, pos1, pos2, msg, onVerified, onFailed) {
     const token1Id = token1.get('_id');
     const token2Id = token2.get('_id');
+    const context = { token1Id, token2Id, pos1, pos2, msg };
 
     if (
-      !withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+      !withLiveTokens(context, ({ token1: liveToken1, token2: liveToken2 }) => {
         liveToken1.set({ left: pos2.left, top: pos2.top });
         liveToken2.set({ left: pos1.left, top: pos1.top });
       })
@@ -8463,6 +8502,7 @@ const SwapTokenPositionsMod = (() => {
     const verifyThenFinalize = () => {
       const livePair = getLiveTokenPair(token1Id, token2Id);
       if (!livePair) {
+        returnSurvivor(context);
         refuse$1(msg, 'cancelled');
         return;
       }
@@ -8531,7 +8571,8 @@ const SwapTokenPositionsMod = (() => {
   }
 
   /**
-   * Hides the tokens on the GM layer while they change places.
+   * Hides the tokens on the GM layer while they change places, and for at least
+   * HIDDEN_MOVE_MS after that.
    *
    * @param {object} context Tokens, positions, effects and waits of the swap.
    * @returns {void}
@@ -8557,47 +8598,32 @@ const SwapTokenPositionsMod = (() => {
     const layer1 = token1.get('layer');
     const layer2 = token2.get('layer');
 
-    // Puts back whichever token is left, if the other one was deleted while both
-    // were hidden on the GM layer.
-    const showSurvivor = () => {
-      getObj('graphic', token1Id)?.set({ layer: layer1 });
-      getObj('graphic', token2Id)?.set({ layer: layer2 });
-    };
+    const swap = { token1Id, token2Id, pos1, pos2, layer1, layer2, msg };
 
     const revealThenFx = () => {
-      const bothThere = withLiveTokens({ token1Id, token2Id, msg }, (live) => {
+      withLiveTokens(swap, (live) => {
         // Restore layer — tokens appear at their new positions with no render artifact.
         live.token1.set({ layer: layer1 });
         live.token2.set({ layer: layer2 });
         setTimeout(() => scheduleDestinationFx(pos1, pos2, destinationFx, 0), revealRenderBufferMs);
       });
-      if (!bothThere) {
-        showSurvivor();
-      }
     };
 
     const doMove = () => {
-      const bothThere = withLiveTokens({ token1Id, token2Id, msg }, (live) => {
+      withLiveTokens(swap, (live) => {
         // Tokens are on the GM layer so the position change is invisible to players.
         live.token1.set({ left: pos2.left, top: pos2.top });
         live.token2.set({ left: pos1.left, top: pos1.top });
         reportSwap(msg, live.token1, live.token2);
 
-        if (msBeforeDestinationFx > 0) {
-          setTimeout(revealThenFx, msBeforeDestinationFx);
-        } else {
-          revealThenFx();
-        }
+        setTimeout(revealThenFx, Math.max(msBeforeDestinationFx, HIDDEN_MOVE_MS));
       });
-      if (!bothThere) {
-        showSurvivor();
-      }
     };
 
     // Moving to gmlayer removes tokens from the player canvas instantly — no
     // position-change flash, unlike baseOpacity which Roll20 ignores on move renders.
     if (
-      !withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+      !withLiveTokens(swap, ({ token1: liveToken1, token2: liveToken2 }) => {
         liveToken1.set({ layer: 'gmlayer' });
         liveToken2.set({ layer: 'gmlayer' });
       })
@@ -8757,13 +8783,35 @@ const SwapTokenPositionsMod = (() => {
   }
 
   /**
-   * Changes one setting: --set <setting> <value>.
+   * Saves a preset's look for every swap: --set preset <name>. Unlike --save, it
+   * never swaps, whatever is selected.
+   *
+   * @param {object} msg Roll20 chat message object.
+   * @param {string} value Preset name.
+   * @returns {void}
+   */
+  function savePreset(msg, value) {
+    const name = value.toLowerCase();
+    if (!Object.hasOwn(FX_PRESETS, name)) {
+      refuse(msg, 'badValue', { key: 'preset', value });
+      return;
+    }
+    Object.assign(getState(), FX_PRESETS[name]);
+    confirm(msg, 'saved');
+  }
+
+  /**
+   * Changes one setting, or the whole look with a preset: --set <setting> <value>.
    *
    * @param {object} msg Roll20 chat message object.
    * @returns {void}
    */
   function changeSetting(msg) {
     const [, rawKey = '', value = ''] = /--set\s+(\S+)(?:\s+(?!--)(\S+))?/i.exec(msg.content) ?? [];
+    if (rawKey.toLowerCase() === 'preset') {
+      savePreset(msg, value);
+      return;
+    }
     const known = Object.keys(DEFAULT_SETTINGS).filter((key) => key !== 'tokenInputUsers');
     const key = known.find((name) => name.toLowerCase() === rawKey.toLowerCase());
     if (!key) {
@@ -9023,7 +9071,8 @@ const SwapTokenPositionsMod = (() => {
     const hasFx = [config.originFx, config.travelFx, config.destinationFx].some(
       (fx) => fx !== 'none'
     );
-    if (hasFx || TIME_KEYS.some((key) => config[key] > 0)) {
+    const isHidden = config.travelMode === 'invisible';
+    if (hasFx || isHidden || TIME_KEYS.some((key) => config[key] > 0)) {
       executeSwapPipeline(config, token1, token2, pos1, pos2, msg);
     } else {
       performSwap(token1, token2, pos1, pos2, msg);
