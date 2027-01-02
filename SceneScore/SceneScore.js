@@ -5,7 +5,7 @@
  * Name: SceneScore
  * Script: SceneScore.js
  * Version: 1.2.0
- * Built: 2026-12-31T22:45:41.856Z
+ * Built: 2027-01-02T08:33:59.698Z
  */
 const SceneScoreMod = (() => {
   'use strict';
@@ -518,13 +518,14 @@ const SceneScoreMod = (() => {
    *
    * @param {Array<{label: string, labelHtml?: string, value?: string, buttons?: Array<object|null|undefined>}>} rows
    *   Rows: label text (escaped), or trusted labelHtml; trusted value HTML; buttons from button().
-   * @param {{widths?: number[], valuePx?: number, lines?: number}} [layout] Button column widths in pixels,
+   * @param {{widths?: number[], valuePx?: number, lines?: number, rtl?: boolean}} [layout] Button column widths in pixels,
    *   the value column's width (0 for none) and a height in lines (worked out from the labels when left out).
    * @returns {string} HTML table.
    */
-  function buildButtonRows(rows, layout = {}) {
+  function buildButtonRows$1(rows, layout = {}) {
     const widths = layout.widths || [VALUE_BUTTON_PX];
     const valuePx = layout.valuePx || 0;
+    const end = layout.rtl ? 'left' : 'right';
     const lines =
       layout.lines ||
       Math.max(
@@ -539,11 +540,11 @@ const SceneScoreMod = (() => {
     const body = rows.map((row) => {
       const label = row.labelHtml ?? escapeHtml(row.label);
       const cells = [
-        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-right:4px;border:none">${label}</td>`,
+        `<td style="color:${COLOR_MUTED};font-size:0.9em;vertical-align:middle;padding-${end}:4px;border:none">${label}</td>`,
       ];
       if (valuePx) {
         cells.push(
-          `<td style="width:${valuePx}px;text-align:right;white-space:nowrap;vertical-align:middle;padding-right:6px;border:none">${row.value || ''}</td>`
+          `<td style="width:${valuePx}px;text-align:${end};white-space:nowrap;vertical-align:middle;padding-${end}:6px;border:none">${row.value || ''}</td>`
         );
       }
       widths.forEach((w, i) => {
@@ -557,474 +558,6 @@ const SceneScoreMod = (() => {
       return `<tr>${cells.join('')}</tr>`;
     });
     return `<table style="${BUTTON_TABLE_STYLE}">${body.join('')}</table>`;
-  }
-
-  // The Mod Panel marker: a hidden span that tells the Mod Panel for Roll20
-  // browser extension to move a card from chat into its side panel.
-  //
-  //   <span style="display:none">MODPANEL|<mod>|<key>|<title></span>
-  //
-  // mod groups the cards; a card with a key replaces the earlier card with the
-  // same mod and key; cards with no key stack; the title is shown in the
-  // panel's card header. Without the extension the span is invisible.
-
-  /**
-   * Keeps an id to letters, digits, "-" and "_", at most MAX_MARKER_ID long.
-   *
-   * @param {*} value Mod id or key.
-   * @returns {string} Clean id (may be empty).
-   */
-  function cleanId(value) {
-    if (value === null || value === undefined) {
-      return '';
-    }
-    return String(value)
-      .slice(0, MAX_MARKER_INPUT)
-      .replaceAll(/[^\w-]/g, '')
-      .slice(0, MAX_MARKER_ID);
-  }
-
-  /**
-   * Makes a title safe for the marker: one line, no "|", HTML-escaped, and
-   * with "[", "]" and "*" written as entities, so Roll20 never reads "[[…]]"
-   * as an inline roll, "[text](link)" as a link or "*…*" as italics.
-   *
-   * @param {*} value Title.
-   * @returns {string} Escaped title.
-   */
-  function cleanTitle(value) {
-    if (value === null || value === undefined) {
-      return '';
-    }
-    const text = String(value)
-      .slice(0, MAX_MARKER_INPUT)
-      .replaceAll('|', ' ')
-      .replaceAll(/\s+/g, ' ')
-      .trim()
-      .slice(0, MAX_MARKER_TITLE)
-      .trim();
-    return escapeHtml(text)
-      .replaceAll('[', '&#91;')
-      .replaceAll(']', '&#93;')
-      .replaceAll('*', '&#42;');
-  }
-
-  /**
-   * Builds the hidden marker span for a card.
-   *
-   * @param {string} mod Mod id: groups the cards in the panel.
-   * @param {string} [key] Cards with the same mod and key replace each other.
-   * @param {string} [title] Shown in the panel's card header.
-   * @returns {string} The span, or an empty string when the mod id is empty.
-   */
-  function tag(mod, key = '', title = '') {
-    const modId = cleanId(mod);
-    if (!modId) {
-      return '';
-    }
-    return `<span style="display:none">${MARKER_PREFIX}|${modId}|${cleanId(key)}|${cleanTitle(title)}</span>`;
-  }
-
-  // Chat cards in the house style. Every card SceneScore whispers carries a Mod
-  // Panel marker (mod id "scenescore"), so that extension can show it in its
-  // panel; a card with a key replaces the one before.
-
-  const CHAT_CARD_STYLE = [
-    'width:100%',
-    'border-radius:4px',
-    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
-    'text-align:left',
-    'margin:2px auto',
-    `border:1px solid ${COLOR_BORDER}`,
-    `color:${COLOR_TEXT}`,
-    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
-    `background-color:${COLOR_CARD_BG_BOTTOM}`,
-    'overflow:hidden',
-  ].join(';');
-
-  const CHAT_HEADER_STYLE = [
-    `background:${COLOR_HEADER_BG}`,
-    `color:${COLOR_HEADER_TEXT}`,
-    'padding:4px 8px',
-    `border-bottom:2px solid ${COLOR_ACCENT}`,
-    'font-variant:small-caps',
-    'font-weight:bold',
-    'font-size:1.05em',
-    'text-align:center',
-    'letter-spacing:0.05em',
-  ].join(';');
-
-  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
-
-  // The Mod's icon at the left of every card header (house style).
-  const CHAT_ICON_STYLE =
-    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
-
-  // While the extension's panel sends a command, the cards that would answer it
-  // in chat are left out: the panel shows the result itself.
-  let quiet = false;
-
-  /**
-   * Runs something without its cards. Errors are still shown.
-   *
-   * @param {Function} fn What to run.
-   * @returns {void}
-   */
-  function withoutCards(fn) {
-    quiet = true;
-    try {
-      fn();
-    } finally {
-      quiet = false;
-    }
-  }
-
-  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
-
-  /**
-   * Returns the whisper target for a player: `gm` for every GM (or when no
-   * player is given), or the player's display name in double quotes.
-   *
-   * Double quotes are stripped so the name is safe inside /w "name".
-   *
-   * @param {string|null} [playerId] Roll20 player ID.
-   * @returns {string} Whisper target text.
-   */
-  function whisperTarget(playerId) {
-    const player = playerId ? getObj('player', playerId) : null;
-    if (!player || playerIsGM(playerId)) {
-      return 'gm';
-    }
-    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
-  }
-
-  /**
-   * Builds a styled chat card.
-   *
-   * @param {string} title Header text (escaped).
-   * @param {string} body Body HTML (trusted).
-   * @param {string} [markerHtml=''] The Mod Panel marker, from tag().
-   * @returns {string} HTML string.
-   */
-  function buildCard(title, body, markerHtml = '') {
-    const icon = HANDOUT_ICON
-      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
-      : '';
-    return [
-      `<div style="${CHAT_CARD_STYLE}">`,
-      markerHtml,
-      `<div style="${CHAT_HEADER_STYLE}">${icon}${escapeHtml(title)}</div>`,
-      `<div style="${CHAT_CONTENT_STYLE}">${body}</div>`,
-      '</div>',
-    ].join('');
-  }
-
-  /**
-   * Sends a styled card, marked for Mod Panel for Roll20, whispered to a player, or to
-   * every GM when no player (or a GM) is given.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} title Card header text.
-   * @param {string|string[]} content HTML body content.
-   * @param {{key?: string, panelTitle?: string, always?: boolean}} [panel] Mod Panel key (cards
-   *   with a key replace each other; cards without one stack) and title (the
-   *   card's title when left out). With `always`, the panel's commands send it too.
-   * @returns {void}
-   */
-  function whisper(playerId, title, content, panel = {}) {
-    if (quiet && !panel.always) {
-      return;
-    }
-    const body = Array.isArray(content) ? content.join('') : content;
-    const marker = tag(PANEL_MOD_ID, panel.key || '', panel.panelTitle ?? title);
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body, marker)}`, null, {
-      noarchive: true,
-    });
-  }
-
-  /**
-   * Sends an error whispered to a player (or every GM), marked for the panel
-   * with no key, so notices stack.
-   *
-   * @param {string|null} playerId Roll20 player ID.
-   * @param {string} message What went wrong.
-   * @param {string} [hint] How to fix it.
-   * @returns {void}
-   */
-  function whisperError(playerId, message, hint) {
-    const style = [
-      `background:${COLOR_ERROR_BG}`,
-      `color:${COLOR_ERROR_TEXT}`,
-      `border:1px solid ${COLOR_ERROR_BORDER}`,
-      'padding:4px 8px',
-      'border-radius:4px',
-      'font-size:0.95em',
-    ].join(';');
-    const hintHtml = hint
-      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
-      : '';
-    const marker = tag(PANEL_MOD_ID, '', SCRIPT_NAME);
-    const html = `<div style="${style}">${marker}<strong>${escapeHtml(message)}</strong>${hintHtml}</div>`;
-    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
-  }
-
-  /**
-   * Describes a primary action button, for buildButtonGrid or buildButtonRows.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button from button().
-   */
-  function buildButton(label, command) {
-    return button(label, command, { primary: true });
-  }
-
-  /**
-   * Describes a secondary action button, for buildButtonGrid or buildButtonRows.
-   *
-   * @param {string} label Button label.
-   * @param {string} command Chat command the button runs.
-   * @returns {object} Button from button().
-   */
-  function buildSecondaryButton(label, command) {
-    return button(label, command);
-  }
-
-  /**
-   * Builds a line of small print.
-   *
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildNote(text) {
-    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
-  }
-
-  /**
-   * Builds one entry of a command list: the command in the accent colour, with
-   * what it does underneath.
-   *
-   * @param {string} command Command text (escaped).
-   * @param {string} description What it does (escaped).
-   * @returns {string} HTML string.
-   */
-  function buildCommandHelp(command, description) {
-    return [
-      `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
-      `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
-    ].join('');
-  }
-
-  // The hidden messages between the Mod and the SceneScore browser extension.
-  //
-  // To the GM's extension, as whispers that are not archived:
-  //   SCENESCORE|1|<run>|<number>|<sent>|<item>;<item>…
-  //     One cue. Each item is action,type,id,volume,loop. The actions are play,
-  //     stop, volume, loop, stopall and ready. IDs only, never an address.
-  //   SCENESCORESTATE|1|<run>|<part>|<encoded JSON>
-  //     What the extension's panel shows.
-  // To everyone's extension:
-  //   SCENESCORETUBE|1|<run>|<number>|<action>|<video>|<list>|<loop>|<volume>|<seconds>
-  //   SCENESCORELINK|1|<session>
-  // To each extension that asked, as whispers:
-  //   SCENESCORECHANNELS|1|<run>|<all or some>|<encoded JSON>
-  //     The sounds of each channel: {"music":["m12","e34"],"voice":["j-Nabc"]}. The
-  //     letter is the source: mood, element, jukebox or youtube.
-  //
-  // <run> is new each time the sandbox starts, so the extension can tell a
-  // restart from a replay. The extension answers with !scenescore ext …
-
-  const LINE_STYLE = [
-    `border:1px solid ${COLOR_BORDER}`,
-    `border-left:3px solid ${COLOR_ACCENT}`,
-    'border-radius:3px',
-    'padding:3px 6px',
-    `background:${COLOR_CARD_BG_BOTTOM}`,
-    `color:${COLOR_TEXT}`,
-  ].join(';');
-
-  const runtime = { run: '', cues: 0, tubes: 0, connected: false, version: '', sent: new Map() };
-
-  /** Starts a new run. Call once, when the sandbox is ready. */
-  function startRun() {
-    runtime.run = `${Date.now().toString(36)}${randomInteger(1679615).toString(36)}`;
-  }
-
-  /**
-   * Whether the GM's extension is connected.
-   *
-   * @returns {boolean} True once it has said hello.
-   */
-  function isConnected() {
-    return runtime.connected;
-  }
-
-  /**
-   * Notes that the extension has connected or gone.
-   *
-   * @param {boolean} connected Connected.
-   * @param {string} [version] The extension's version.
-   * @returns {void}
-   */
-  function setConnected(connected, version = '') {
-    runtime.connected = connected;
-    runtime.version = version;
-  }
-
-  /**
-   * Returns the connected extension's version.
-   *
-   * @returns {string} Version, or an empty string.
-   */
-  function extensionVersion() {
-    return runtime.version;
-  }
-
-  /** Wraps a signal so that the extension's stylesheet hides its message. */
-  const hidden = (text) => `<span class="${SIGNAL_CLASS}" style="display:none">${text}</span>`;
-
-  /** Whispers a signal to a target, without archiving it. */
-  const whisperSignal = (target, parts) =>
-    sendChat(SCRIPT_NAME, `/w ${target} ${hidden(parts.join('|'))}`, null, { noarchive: true });
-
-  /**
-   * Sends one cue to the GM's extension.
-   *
-   * @param {Array<{action: string, type?: string, ref?: string, volume?: number, loop?: boolean}>} items What to do, in order.
-   * @returns {number} The cue's number.
-   */
-  function sendCue(items) {
-    runtime.cues += 1;
-    const number = runtime.cues;
-    runtime.sent.set(number, items);
-    runtime.sent.delete(number - MAX_SENT_CUES);
-    const text = items
-      .map((i) =>
-        [
-          i.action,
-          i.type || '',
-          i.ref || '',
-          i.volume ?? '',
-          i.loop === undefined ? '' : Number(i.loop),
-        ].join(',')
-      )
-      .join(';');
-    whisperSignal('gm', ['SCENESCORE', SIGNAL_FORMAT, runtime.run, number, Date.now(), text]);
-    return number;
-  }
-
-  /**
-   * Returns one item of a cue the extension is reporting on.
-   *
-   * @param {number} number Cue number.
-   * @param {number} index Item, from 0.
-   * @returns {object|undefined} Item.
-   */
-  function sentItem(number, index) {
-    return runtime.sent.get(number)?.[index];
-  }
-
-  /**
-   * Sends the panel's data. It is percent-encoded, so nothing in a name can be
-   * read by Roll20 as a roll, a link or HTML.
-   *
-   * @param {string} part setup or now.
-   * @param {object} data Data.
-   * @returns {void}
-   */
-  function sendPanelData(part, data) {
-    const text = encodeSafely(JSON.stringify(data));
-    whisperSignal('gm', ['SCENESCORESTATE', SIGNAL_FORMAT, runtime.run, part, text]);
-  }
-
-  /**
-   * Sends an extension the channels of sounds.
-   *
-   * @param {string} target Whisper target.
-   * @param {string} part all, or some when it only adds to what was sent before.
-   * @param {object} channels The sounds of each channel.
-   * @returns {void}
-   */
-  function sendChannels(target, part, channels) {
-    const text = encodeSafely(JSON.stringify(channels));
-    whisperSignal(target, ['SCENESCORECHANNELS', SIGNAL_FORMAT, runtime.run, part, text]);
-  }
-
-  /** Lays out a YouTube signal. Sends how long it has run, as clocks differ. */
-  const tubeParts = (action, tube) => [
-    'SCENESCORETUBE',
-    SIGNAL_FORMAT,
-    runtime.run,
-    runtime.tubes,
-    action,
-    tube?.video || '',
-    tube?.list || '',
-    Number(Boolean(tube?.loop)),
-    tube?.volume ?? '',
-    tube ? Math.max(0, Math.round((Date.now() - tube.at) / 1000)) : 0,
-  ];
-
-  /**
-   * Builds a link for a line of text in chat. It has a colour of its own, as
-   * Roll20's is hard to read on the dark background in light mode.
-   *
-   * @param {string} url Address (trusted).
-   * @param {string} text Text (escaped).
-   * @returns {string} HTML anchor.
-   */
-  function lineLink(url, text) {
-    return `<a href="${url}" style="color:${COLOR_ACCENT}">${escapeHtml(text)}</a>`;
-  }
-
-  /**
-   * Sends a YouTube signal to everyone, with a line of text, so that players
-   * without the extension see the text instead of a blank message.
-   *
-   * @param {string} action play, stop or volume.
-   * @param {object|null} tube What is playing.
-   * @param {string} html The line of text (trusted HTML).
-   * @returns {void}
-   */
-  function sendTube(action, tube, html) {
-    runtime.tubes += 1;
-    sendChat(
-      SCRIPT_NAME,
-      `<div style="${LINE_STYLE}">${html}</div><span style="display:none">${tubeParts(action, tube).join('|')}</span>`,
-      null,
-      { noarchive: true }
-    );
-  }
-
-  /**
-   * Whispers a player's extension what is needed to join: the YouTube item
-   * playing, and the session to listen to. It is answered even when there is
-   * neither, so that the player's panel knows the Mod is there.
-   *
-   * @param {string} target Whisper target.
-   * @param {object|null} tube YouTube item playing.
-   * @param {string} session Syrinscape session, or an empty string.
-   * @returns {void}
-   */
-  function sendJoin(target, tube, session) {
-    if (tube) {
-      whisperSignal(target, tubeParts('play', tube));
-    }
-    whisperSignal(target, ['SCENESCORELINK', SIGNAL_FORMAT, session]);
-  }
-
-  /**
-   * Sends everyone the way to listen. It is archived, so players can find it
-   * later.
-   *
-   * @param {string} session Syrinscape session.
-   * @param {string} html What to do (trusted HTML).
-   * @returns {void}
-   */
-  function sendLink(session, html) {
-    sendChat(
-      SCRIPT_NAME,
-      `<div style="${LINE_STYLE}">${html}</div><span style="display:none">SCENESCORELINK|${SIGNAL_FORMAT}|${session}</span>`
-    );
   }
 
   const TRANSLATION$n = {
@@ -13758,7 +13291,7 @@ const SceneScoreMod = (() => {
     if (VALID_LOCALES.has(s)) {
       return s;
     }
-    if (LOCALE_ALIASES[s]) {
+    if (Object.hasOwn(LOCALE_ALIASES, s)) {
       return LOCALE_ALIASES[s];
     }
     const normalized = s.toLowerCase();
@@ -13816,15 +13349,64 @@ const SceneScoreMod = (() => {
   }
 
   /**
+   * Says whether a locale is written from right to left.
+   *
+   * @param {string} locale Locale code.
+   * @returns {boolean} True for a right-to-left locale.
+   */
+  function isRtl(locale) {
+    const lang = getLocale(locale);
+    return LOCALE_DEFINITIONS.find((d) => d.code === lang)?.direction === 'rtl';
+  }
+
+  /**
    * Returns the text direction CSS for a locale.
    *
    * @param {string} locale Locale code.
    * @returns {string} CSS declarations, empty for left-to-right locales.
    */
   function getDirectionStyle(locale) {
-    const lang = getLocale(locale);
-    const def = LOCALE_DEFINITIONS.find((d) => d.code === lang);
-    return def?.direction === 'rtl' ? 'direction:rtl;text-align:right;' : '';
+    return isRtl(locale) ? 'direction:rtl;text-align:right;' : '';
+  }
+
+  // Keeps code left to right inside right-to-left text.
+  const LTR_CODE_STYLE = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
+
+  // An option such as --dry-run or +name (not a hyphen inside a word).
+  const OPTION_IN_TEXT = /(?<![\p{L}\p{N}])[+-]{1,2}[a-z][\w-]*/giu;
+
+  // A chat command with the plain words after it.
+  const COMMAND_IN_TEXT = /![a-z][\w-]*(?: [a-z][\w-]*)*/gi;
+
+  /**
+   * Keeps the chat commands shown in a message or handout left to right, so a
+   * right-to-left language does not move a command's "!" to its far end. Other
+   * languages get the HTML back unchanged.
+   *
+   * @param {string} html Trusted HTML.
+   * @param {string} locale Locale code.
+   * @returns {string} HTML.
+   */
+  function keepCodeLtr(html, locale) {
+    if (!isRtl(locale)) {
+      return html;
+    }
+    // Only text is searched: a tag holds the commands of links
+    const [start, ...rest] = html.split('<');
+    const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+    const spans = (text) => text.replaceAll(OPTION_IN_TEXT, ltr).replaceAll(COMMAND_IN_TEXT, ltr);
+    let inCode = false;
+    const parts = rest.map((part) => {
+      const end = part.indexOf('>');
+      const tag = part.slice(0, end);
+      const text = part.slice(end + 1);
+      if (tag === 'code' || tag === '/code') {
+        inCode = tag === 'code';
+      }
+      const opened = inCode && tag === 'code' ? `code style="${LTR_CODE_STYLE}"` : tag;
+      return `<${opened}>${inCode ? text : spans(text)}`;
+    });
+    return spans(start) + parts.join('');
   }
 
   /**
@@ -13851,6 +13433,72 @@ const SceneScoreMod = (() => {
     }
 
     return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  }
+
+  // The Mod Panel marker: a hidden span that tells the Mod Panel for Roll20
+  // browser extension to move a card from chat into its side panel.
+  //
+  //   <span style="display:none">MODPANEL|<mod>|<key>|<title></span>
+  //
+  // mod groups the cards; a card with a key replaces the earlier card with the
+  // same mod and key; cards with no key stack; the title is shown in the
+  // panel's card header. Without the extension the span is invisible.
+
+  /**
+   * Keeps an id to letters, digits, "-" and "_", at most MAX_MARKER_ID long.
+   *
+   * @param {*} value Mod id or key.
+   * @returns {string} Clean id (may be empty).
+   */
+  function cleanId(value) {
+    if (value === null || value === undefined) {
+      return '';
+    }
+    return String(value)
+      .slice(0, MAX_MARKER_INPUT)
+      .replaceAll(/[^\w-]/g, '')
+      .slice(0, MAX_MARKER_ID);
+  }
+
+  /**
+   * Makes a title safe for the marker: one line, no "|", HTML-escaped, and
+   * with "[", "]" and "*" written as entities, so Roll20 never reads "[[…]]"
+   * as an inline roll, "[text](link)" as a link or "*…*" as italics.
+   *
+   * @param {*} value Title.
+   * @returns {string} Escaped title.
+   */
+  function cleanTitle(value) {
+    if (value === null || value === undefined) {
+      return '';
+    }
+    const text = String(value)
+      .slice(0, MAX_MARKER_INPUT)
+      .replaceAll('|', ' ')
+      .replaceAll(/\s+/g, ' ')
+      .trim()
+      .slice(0, MAX_MARKER_TITLE)
+      .trim();
+    return escapeHtml(text)
+      .replaceAll('[', '&#91;')
+      .replaceAll(']', '&#93;')
+      .replaceAll('*', '&#42;');
+  }
+
+  /**
+   * Builds the hidden marker span for a card.
+   *
+   * @param {string} mod Mod id: groups the cards in the panel.
+   * @param {string} [key] Cards with the same mod and key replace each other.
+   * @param {string} [title] Shown in the panel's card header.
+   * @returns {string} The span, or an empty string when the mod id is empty.
+   */
+  function tag(mod, key = '', title = '') {
+    const modId = cleanId(mod);
+    if (!modId) {
+      return '';
+    }
+    return `<span style="display:none">${MARKER_PREFIX}|${modId}|${cleanId(key)}|${cleanTitle(title)}</span>`;
   }
 
   // Persistent state: settings, playlists, triggers and what is playing.
@@ -14030,6 +13678,442 @@ const SceneScoreMod = (() => {
       }
     }
     s.notices.useroptions = applied;
+  }
+
+  // Chat cards in the house style. Every card SceneScore whispers carries a Mod
+  // Panel marker (mod id "scenescore"), so that extension can show it in its
+  // panel; a card with a key replaces the one before.
+
+  const CHAT_CARD_STYLE = [
+    'width:100%',
+    'border-radius:4px',
+    'box-shadow:1px 1px 3px rgba(0,0,0,0.4)',
+    'text-align:left',
+    'margin:2px auto',
+    `border:1px solid ${COLOR_BORDER}`,
+    `color:${COLOR_TEXT}`,
+    `background-image:-webkit-linear-gradient(135deg,${COLOR_CARD_BG_TOP} 0%,${COLOR_CARD_BG_BOTTOM} 100%)`,
+    `background-color:${COLOR_CARD_BG_BOTTOM}`,
+    'overflow:hidden',
+  ].join(';');
+
+  const CHAT_HEADER_STYLE = [
+    `background:${COLOR_HEADER_BG}`,
+    `color:${COLOR_HEADER_TEXT}`,
+    'padding:4px 8px',
+    `border-bottom:2px solid ${COLOR_ACCENT}`,
+    'font-variant:small-caps',
+    'font-weight:bold',
+    'font-size:1.05em',
+    'text-align:center',
+    'letter-spacing:0.05em',
+  ].join(';');
+
+  const CHAT_CONTENT_STYLE = 'padding:5px 8px;line-height:1.5';
+
+  // The Mod's icon at the left of every card header (house style).
+  const CHAT_ICON_STYLE =
+    'width:18px;height:18px;vertical-align:middle;margin:-2px 6px 0 0;border:none;border-radius:3px';
+
+  // While the extension's panel sends a command, the cards that would answer it
+  // in chat are left out: the panel shows the result itself.
+  let quiet = false;
+
+  /**
+   * Runs something without its cards. Errors are still shown.
+   *
+   * @param {Function} fn What to run.
+   * @returns {void}
+   */
+  function withoutCards(fn) {
+    quiet = true;
+    try {
+      fn();
+    } finally {
+      quiet = false;
+    }
+  }
+
+  const NOTE_STYLE = `color:${COLOR_MUTED};font-size:0.85em;line-height:1.35;margin:2px 0`;
+
+  /**
+   * Adds the language's text direction to the style of a card or message. It
+   * goes last, as the card's own text-align would win otherwise.
+   *
+   * @param {string} style CSS declarations.
+   * @returns {string} CSS declarations, unchanged for left-to-right languages.
+   */
+  function directed(style) {
+    const direction = getDirectionStyle(getConfig().language);
+    return direction ? `${style};${direction}` : style;
+  }
+
+  /**
+   * Keeps the commands in a message left to right. Never give it a marker, as
+   * the extension reads that text as it is.
+   *
+   * @param {string} html Trusted HTML.
+   * @returns {string} HTML, unchanged for left-to-right languages.
+   */
+  const ltrCode = (html) => keepCodeLtr(html, getConfig().language);
+
+  /**
+   * Lays out rows of a label and its buttons, in the language's direction.
+   *
+   * @param {object[]} rows Rows, as for buildButtonRows() in buttons.js.
+   * @param {object} [layout] Layout, as for buildButtonRows() in buttons.js.
+   * @returns {string} HTML table.
+   */
+  function buildButtonRows(rows, layout = {}) {
+    return buildButtonRows$1(rows, { ...layout, rtl: isRtl(getConfig().language) });
+  }
+
+  /**
+   * Returns the whisper target for a player: `gm` for every GM (or when no
+   * player is given), or the player's display name in double quotes.
+   *
+   * Double quotes are stripped so the name is safe inside /w "name".
+   *
+   * @param {string|null} [playerId] Roll20 player ID.
+   * @returns {string} Whisper target text.
+   */
+  function whisperTarget(playerId) {
+    const player = playerId ? getObj('player', playerId) : null;
+    if (!player || playerIsGM(playerId)) {
+      return 'gm';
+    }
+    return `"${String(player.get('displayname') || playerId).replaceAll('"', '')}"`;
+  }
+
+  /**
+   * Builds a styled chat card.
+   *
+   * @param {string} title Header text (escaped).
+   * @param {string} body Body HTML (trusted).
+   * @param {string} [markerHtml=''] The Mod Panel marker, from tag().
+   * @returns {string} HTML string.
+   */
+  function buildCard(title, body, markerHtml = '') {
+    const icon = HANDOUT_ICON
+      ? `<img src="${HANDOUT_ICON}" alt="" style="${CHAT_ICON_STYLE}">`
+      : '';
+    return [
+      `<div style="${directed(CHAT_CARD_STYLE)}">`,
+      markerHtml,
+      `<div style="${CHAT_HEADER_STYLE}">${icon}${ltrCode(escapeHtml(title))}</div>`,
+      `<div style="${CHAT_CONTENT_STYLE}">${ltrCode(body)}</div>`,
+      '</div>',
+    ].join('');
+  }
+
+  /**
+   * Sends a styled card, marked for Mod Panel for Roll20, whispered to a player, or to
+   * every GM when no player (or a GM) is given.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} title Card header text.
+   * @param {string|string[]} content HTML body content.
+   * @param {{key?: string, panelTitle?: string, always?: boolean}} [panel] Mod Panel key (cards
+   *   with a key replace each other; cards without one stack) and title (the
+   *   card's title when left out). With `always`, the panel's commands send it too.
+   * @returns {void}
+   */
+  function whisper(playerId, title, content, panel = {}) {
+    if (quiet && !panel.always) {
+      return;
+    }
+    const body = Array.isArray(content) ? content.join('') : content;
+    const marker = tag(PANEL_MOD_ID, panel.key || '', panel.panelTitle ?? title);
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${buildCard(title, body, marker)}`, null, {
+      noarchive: true,
+    });
+  }
+
+  /**
+   * Sends an error whispered to a player (or every GM), marked for the panel
+   * with no key, so notices stack.
+   *
+   * @param {string|null} playerId Roll20 player ID.
+   * @param {string} message What went wrong.
+   * @param {string} [hint] How to fix it.
+   * @returns {void}
+   */
+  function whisperError(playerId, message, hint) {
+    const style = [
+      `background:${COLOR_ERROR_BG}`,
+      `color:${COLOR_ERROR_TEXT}`,
+      `border:1px solid ${COLOR_ERROR_BORDER}`,
+      'padding:4px 8px',
+      'border-radius:4px',
+      'font-size:0.95em',
+    ].join(';');
+    const hintHtml = hint
+      ? `<div style="margin-top:3px;font-size:0.9em">${escapeHtml(hint)}</div>`
+      : '';
+    const marker = tag(PANEL_MOD_ID, '', SCRIPT_NAME);
+    const html = `<div style="${directed(style)}">${marker}${ltrCode(`<strong>${escapeHtml(message)}</strong>${hintHtml}`)}</div>`;
+    sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, { noarchive: true });
+  }
+
+  /**
+   * Describes a primary action button, for buildButtonGrid or buildButtonRows.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button from button().
+   */
+  function buildButton(label, command) {
+    return button(label, command, { primary: true });
+  }
+
+  /**
+   * Describes a secondary action button, for buildButtonGrid or buildButtonRows.
+   *
+   * @param {string} label Button label.
+   * @param {string} command Chat command the button runs.
+   * @returns {object} Button from button().
+   */
+  function buildSecondaryButton(label, command) {
+    return button(label, command);
+  }
+
+  /**
+   * Builds a line of small print.
+   *
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildNote(text) {
+    return `<div style="${NOTE_STYLE}">${escapeHtml(text)}</div>`;
+  }
+
+  /**
+   * Builds one entry of a command list: the command in the accent colour, with
+   * what it does underneath.
+   *
+   * @param {string} command Command text (escaped).
+   * @param {string} description What it does (escaped).
+   * @returns {string} HTML string.
+   */
+  function buildCommandHelp(command, description) {
+    // The whole line, as [a|b] would swap places with the words before it.
+    const ltr = isRtl(getConfig().language) ? ';direction:ltr;text-align:right' : '';
+    return [
+      `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word${ltr}">${escapeHtml(command)}</div>`,
+      `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
+    ].join('');
+  }
+
+  // The hidden messages between the Mod and the SceneScore browser extension.
+  //
+  // To the GM's extension, as whispers that are not archived:
+  //   SCENESCORE|1|<run>|<number>|<sent>|<item>;<item>…
+  //     One cue. Each item is action,type,id,volume,loop. The actions are play,
+  //     stop, volume, loop, stopall and ready. IDs only, never an address.
+  //   SCENESCORESTATE|1|<run>|<part>|<encoded JSON>
+  //     What the extension's panel shows.
+  // To everyone's extension:
+  //   SCENESCORETUBE|1|<run>|<number>|<action>|<video>|<list>|<loop>|<volume>|<seconds>
+  //   SCENESCORELINK|1|<session>
+  // To each extension that asked, as whispers:
+  //   SCENESCORECHANNELS|1|<run>|<all or some>|<encoded JSON>
+  //     The sounds of each channel: {"music":["m12","e34"],"voice":["j-Nabc"]}. The
+  //     letter is the source: mood, element, jukebox or youtube.
+  //
+  // <run> is new each time the sandbox starts, so the extension can tell a
+  // restart from a replay. The extension answers with !scenescore ext …
+
+  const LINE_STYLE = [
+    `border:1px solid ${COLOR_BORDER}`,
+    `border-left:3px solid ${COLOR_ACCENT}`,
+    'border-radius:3px',
+    'padding:3px 6px',
+    `background:${COLOR_CARD_BG_BOTTOM}`,
+    `color:${COLOR_TEXT}`,
+  ].join(';');
+
+  const runtime = { run: '', cues: 0, tubes: 0, connected: false, version: '', sent: new Map() };
+
+  /** Starts a new run. Call once, when the sandbox is ready. */
+  function startRun() {
+    runtime.run = `${Date.now().toString(36)}${randomInteger(1679615).toString(36)}`;
+  }
+
+  /**
+   * Whether the GM's extension is connected.
+   *
+   * @returns {boolean} True once it has said hello.
+   */
+  function isConnected() {
+    return runtime.connected;
+  }
+
+  /**
+   * Notes that the extension has connected or gone.
+   *
+   * @param {boolean} connected Connected.
+   * @param {string} [version] The extension's version.
+   * @returns {void}
+   */
+  function setConnected(connected, version = '') {
+    runtime.connected = connected;
+    runtime.version = version;
+  }
+
+  /**
+   * Returns the connected extension's version.
+   *
+   * @returns {string} Version, or an empty string.
+   */
+  function extensionVersion() {
+    return runtime.version;
+  }
+
+  /** Wraps a signal so that the extension's stylesheet hides its message. */
+  const hidden = (text) => `<span class="${SIGNAL_CLASS}" style="display:none">${text}</span>`;
+
+  /** Whispers a signal to a target, without archiving it. */
+  const whisperSignal = (target, parts) =>
+    sendChat(SCRIPT_NAME, `/w ${target} ${hidden(parts.join('|'))}`, null, { noarchive: true });
+
+  /**
+   * Sends one cue to the GM's extension.
+   *
+   * @param {Array<{action: string, type?: string, ref?: string, volume?: number, loop?: boolean}>} items What to do, in order.
+   * @returns {number} The cue's number.
+   */
+  function sendCue(items) {
+    runtime.cues += 1;
+    const number = runtime.cues;
+    runtime.sent.set(number, items);
+    runtime.sent.delete(number - MAX_SENT_CUES);
+    const text = items
+      .map((i) =>
+        [
+          i.action,
+          i.type || '',
+          i.ref || '',
+          i.volume ?? '',
+          i.loop === undefined ? '' : Number(i.loop),
+        ].join(',')
+      )
+      .join(';');
+    whisperSignal('gm', ['SCENESCORE', SIGNAL_FORMAT, runtime.run, number, Date.now(), text]);
+    return number;
+  }
+
+  /**
+   * Returns one item of a cue the extension is reporting on.
+   *
+   * @param {number} number Cue number.
+   * @param {number} index Item, from 0.
+   * @returns {object|undefined} Item.
+   */
+  function sentItem(number, index) {
+    return runtime.sent.get(number)?.[index];
+  }
+
+  /**
+   * Sends the panel's data. It is percent-encoded, so nothing in a name can be
+   * read by Roll20 as a roll, a link or HTML.
+   *
+   * @param {string} part setup or now.
+   * @param {object} data Data.
+   * @returns {void}
+   */
+  function sendPanelData(part, data) {
+    const text = encodeSafely(JSON.stringify(data));
+    whisperSignal('gm', ['SCENESCORESTATE', SIGNAL_FORMAT, runtime.run, part, text]);
+  }
+
+  /**
+   * Sends an extension the channels of sounds.
+   *
+   * @param {string} target Whisper target.
+   * @param {string} part all, or some when it only adds to what was sent before.
+   * @param {object} channels The sounds of each channel.
+   * @returns {void}
+   */
+  function sendChannels(target, part, channels) {
+    const text = encodeSafely(JSON.stringify(channels));
+    whisperSignal(target, ['SCENESCORECHANNELS', SIGNAL_FORMAT, runtime.run, part, text]);
+  }
+
+  /** Lays out a YouTube signal. Sends how long it has run, as clocks differ. */
+  const tubeParts = (action, tube) => [
+    'SCENESCORETUBE',
+    SIGNAL_FORMAT,
+    runtime.run,
+    runtime.tubes,
+    action,
+    tube?.video || '',
+    tube?.list || '',
+    Number(Boolean(tube?.loop)),
+    tube?.volume ?? '',
+    tube ? Math.max(0, Math.round((Date.now() - tube.at) / 1000)) : 0,
+  ];
+
+  /**
+   * Builds a link for a line of text in chat. It has a colour of its own, as
+   * Roll20's is hard to read on the dark background in light mode.
+   *
+   * @param {string} url Address (trusted).
+   * @param {string} text Text (escaped).
+   * @returns {string} HTML anchor.
+   */
+  function lineLink(url, text) {
+    return `<a href="${url}" style="color:${COLOR_ACCENT}">${escapeHtml(text)}</a>`;
+  }
+
+  /**
+   * Sends a YouTube signal to everyone, with a line of text, so that players
+   * without the extension see the text instead of a blank message.
+   *
+   * @param {string} action play, stop or volume.
+   * @param {object|null} tube What is playing.
+   * @param {string} html The line of text (trusted HTML).
+   * @returns {void}
+   */
+  function sendTube(action, tube, html) {
+    runtime.tubes += 1;
+    sendChat(
+      SCRIPT_NAME,
+      `<div style="${directed(LINE_STYLE)}">${ltrCode(html)}</div><span style="display:none">${tubeParts(action, tube).join('|')}</span>`,
+      null,
+      { noarchive: true }
+    );
+  }
+
+  /**
+   * Whispers a player's extension what is needed to join: the YouTube item
+   * playing, and the session to listen to. It is answered even when there is
+   * neither, so that the player's panel knows the Mod is there.
+   *
+   * @param {string} target Whisper target.
+   * @param {object|null} tube YouTube item playing.
+   * @param {string} session Syrinscape session, or an empty string.
+   * @returns {void}
+   */
+  function sendJoin(target, tube, session) {
+    if (tube) {
+      whisperSignal(target, tubeParts('play', tube));
+    }
+    whisperSignal(target, ['SCENESCORELINK', SIGNAL_FORMAT, session]);
+  }
+
+  /**
+   * Sends everyone the way to listen. It is archived, so players can find it
+   * later.
+   *
+   * @param {string} session Syrinscape session.
+   * @param {string} html What to do (trusted HTML).
+   * @returns {void}
+   */
+  function sendLink(session, html) {
+    sendChat(
+      SCRIPT_NAME,
+      `<div style="${directed(LINE_STYLE)}">${ltrCode(html)}</div><span style="display:none">SCENESCORELINK|${SIGNAL_FORMAT}|${session}</span>`
+    );
   }
 
   // Channels: music, ambience, effects and voice. Each sound has one, and each
@@ -14216,10 +14300,12 @@ const SceneScoreMod = (() => {
    *
    * @param {string[]} headings Column headings (escaped).
    * @param {string[][]} rows Row cells (trusted HTML).
+   * @param {string} locale Locale code, for the side the headings are on.
    * @returns {string} HTML.
    */
-  function table(headings, rows) {
-    const head = headings.map((h) => `<th style="${STYLE.th}">${escapeHtml(h)}</th>`).join('');
+  function table(headings, rows, locale) {
+    const th = `${STYLE.th}${getDirectionStyle(locale)}`;
+    const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
       .map(
         (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
@@ -14247,10 +14333,12 @@ const SceneScoreMod = (() => {
    * Builds a block of code (escaped).
    *
    * @param {string} code Code text.
+   * @param {string} locale Locale code of the text around it.
    * @returns {string} HTML.
    */
-  function codeBlock(code) {
-    return `<div style="${STYLE.pre}">${escapeHtml(code)}</div>`;
+  function codeBlock(code, locale) {
+    const ltr = isRtl(locale) ? 'direction:ltr;text-align:left;' : '';
+    return `<div style="${STYLE.pre}${ltr}">${escapeHtml(code)}</div>`;
   }
 
   /**
@@ -14420,9 +14508,10 @@ const SceneScoreMod = (() => {
       escapeHtml(l.name),
       escapeHtml(l.nativeName || l.name),
     ]);
+    const lang = getConfig().language;
     const { maintainer } = AUTHOR_LINKS;
-    return [
-      `<div style="${STYLE.outer}${getDirectionStyle(getConfig().language)}">`,
+    const html = [
+      `<div style="${STYLE.outer}${getDirectionStyle(lang)}">`,
       handoutHeader(SCRIPT_NAME, `${SCRIPT_VERSION} • ${tr('handout.subtitle')}`),
       section('overview', p('overview.body'), p('overview.needs')),
       section('start', points('start.steps', true)),
@@ -14438,7 +14527,7 @@ const SceneScoreMod = (() => {
       section(
         'triggers',
         p('triggers.body'),
-        table(columns('trigger', 'when', 'kind'), triggers),
+        table(columns('trigger', 'when', 'kind'), triggers, lang),
         p('triggers.kinds'),
         points('triggers.points'),
         p('triggers.options', { triggers: MAX_TRIGGERS, effects: MAX_EFFECTS_PER_SECOND })
@@ -14449,11 +14538,11 @@ const SceneScoreMod = (() => {
       section('trouble', points('trouble.points')),
       section('privacy', p('privacy.body'), p('privacy.youtube')),
       `<p style="${STYLE.p}">${link(LINKS.extensionPrivacy)} • ${link(LINKS.terms)} • ${link(LINKS.privacy)}</p>`,
-      section('authors', p('authors.body'), codeBlock(API_EXAMPLE), p('authors.ready')),
-      section('commands', p('commands.body'), table(columns('command', 'does'), commands)),
+      section('authors', p('authors.body'), codeBlock(API_EXAMPLE, lang), p('authors.ready')),
+      section('commands', p('commands.body'), table(columns('command', 'does'), commands, lang)),
       section(
         'settings',
-        table(columns('key', 'setting', 'default', 'does'), settings),
+        table(columns('key', 'setting', 'default', 'does'), settings, lang),
         p('settings.body', {
           language: tr('settings.language.label'),
           ready: tr('settings.showReadyMessage.label'),
@@ -14463,7 +14552,7 @@ const SceneScoreMod = (() => {
         'languages',
         p('languages.body'),
         p('languages.panel'),
-        table(columns('code', 'language', 'native'), locales)
+        table(columns('code', 'language', 'native'), locales, lang)
       ),
       section(
         'credits',
@@ -14473,6 +14562,7 @@ const SceneScoreMod = (() => {
       `<div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION}</div>`,
       '</div>',
     ].join('');
+    return keepCodeLtr(html, lang);
   }
 
   /**
@@ -16538,10 +16628,12 @@ const SceneScoreMod = (() => {
   function buildPages(count, from, command, size = SOUNDS_PER_CARD) {
     const pages = Array.from({ length: Math.ceil(count / size) }, (_, i) => i);
     const here = Math.floor(from / size);
+    // Left-to-right marks, or 1–50 reads 50–1 in a right-to-left language.
+    const dash = isRtl(getConfig().language) ? '\u200E–\u200E' : '–';
     return buildButtonGrid(
       pages.map((page) => {
         const first = page * size;
-        const label = `${first + 1}–${Math.min(count, first + size)}`;
+        const label = `${first + 1}${dash}${Math.min(count, first + size)}`;
         return (page === here ? buildButton : buildSecondaryButton)(label, `${command} ${first}`);
       }),
       3
@@ -16609,8 +16701,9 @@ const SceneScoreMod = (() => {
   function sendTriggers(from = 0) {
     const { triggers, playlists } = getState();
     const { shown, pages } = takePart(triggers, from, `${COMMAND} triggers`);
+    const arrow = isRtl(getConfig().language) ? '←' : '→';
     const rows = shown.map((t) => ({
-      label: `${describeTrigger(t)} → ${findPlaylist(t.playlist)?.name || ''}`,
+      label: `${describeTrigger(t)} ${arrow} ${findPlaylist(t.playlist)?.name || ''}`,
       buttons: [
         go(t.on ? 'on' : 'off', `${COMMAND} trigger ${t.id} on ${t.on ? 'off' : 'on'} list`),
         go('edit', `${COMMAND} trigger ${t.id}`),
@@ -17112,7 +17205,7 @@ const SceneScoreMod = (() => {
     return [
       `<div style="${STYLE.outer}${getDirectionStyle(getConfig().language)}">`,
       handoutHeader(tr(titleKey), tr('board.subtitle')),
-      `<p style="${STYLE.p}">${escapeHtml(tr(bodyKey))}</p>`,
+      `<p style="${STYLE.p}">${keepCodeLtr(escapeHtml(tr(bodyKey)), getConfig().language)}</p>`,
       '</div>',
       text ? `<p style="word-break:break-all;font-size:0.8em">${text}</p>` : '',
     ].join('');
