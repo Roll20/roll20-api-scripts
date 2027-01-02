@@ -22,6 +22,7 @@ import {
   FLAG_TOKEN_INPUT_ACCESS,
   FLAG_TOKEN_INPUT_USERS,
   FLAG_TOKEN_INPUT_USERS_REMOVE,
+  FX_PRESETS,
   MACRO_NAME,
   SCRIPT_NAME,
   TIME_KEYS,
@@ -112,13 +113,35 @@ function installMacro(msg) {
 }
 
 /**
- * Changes one setting: --set <setting> <value>.
+ * Saves a preset's look for every swap: --set preset <name>. Unlike --save, it
+ * never swaps, whatever is selected.
+ *
+ * @param {object} msg Roll20 chat message object.
+ * @param {string} value Preset name.
+ * @returns {void}
+ */
+function savePreset(msg, value) {
+  const name = value.toLowerCase();
+  if (!Object.hasOwn(FX_PRESETS, name)) {
+    refuse(msg, 'badValue', { key: 'preset', value });
+    return;
+  }
+  Object.assign(getState(), FX_PRESETS[name]);
+  confirm(msg, 'saved');
+}
+
+/**
+ * Changes one setting, or the whole look with a preset: --set <setting> <value>.
  *
  * @param {object} msg Roll20 chat message object.
  * @returns {void}
  */
 function changeSetting(msg) {
   const [, rawKey = '', value = ''] = /--set\s+(\S+)(?:\s+(?!--)(\S+))?/i.exec(msg.content) ?? [];
+  if (rawKey.toLowerCase() === 'preset') {
+    savePreset(msg, value);
+    return;
+  }
   const known = Object.keys(DEFAULT_SETTINGS).filter((key) => key !== 'tokenInputUsers');
   const key = known.find((name) => name.toLowerCase() === rawKey.toLowerCase());
   if (!key) {

@@ -225,7 +225,10 @@ export function showSettings(playerId) {
     buildSectionLabel(t('menu.look', lang)),
     rows(SWAP_KEYS),
     buildButtonGrid([
-      buildButton(t('buttons.savePreset', lang), `${COMMAND} --save --preset ${presetQuery}`),
+      buildButton(
+        t('buttons.savePreset', lang),
+        `${COMMAND} --set preset ${presetQuery} --settings`
+      ),
     ]),
     buildSectionLabel(t('menu.access', lang)),
     rows(access),

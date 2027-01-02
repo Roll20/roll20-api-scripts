@@ -272,6 +272,40 @@ describe('settings and GM commands', () => {
     assertSwapped();
   });
 
+  test('the "Use a preset" buttons save the preset and never swap', () => {
+    run('--settings');
+    const deck = game
+      .ofType('handout')
+      .find((h) => /Command Deck/.test(h.get('name')))
+      .get('notes');
+    const press = /!swap-tokens (--\S+(?: [\w-]+)*) \?\{[^}]*\}([^"]*)"/;
+    const buttons = [game.lastChat(), deck].map((html) => {
+      const at = html.indexOf('|Portal,portal');
+      assert.ok(at > 0, 'the card has the button');
+      const [, before, after] = press.exec(html.slice(html.lastIndexOf('href="', at)));
+      return (preset) => `${before} ${preset}${after}`;
+    });
+    for (const button of buttons) {
+      for (const selected of [[], [game.hero], both()]) {
+        run('--reset-settings');
+        game.clearChat();
+        run(button('transport'), selected);
+        assert.equal(game.saved().travelMode, 'invisible');
+        assert.equal(game.saved().originFx, 'glow-magic');
+        assert.match(game.allChat(), /Every swap now looks like this/);
+        assert.match(game.lastChat(), /SwapTokenPositions Settings/);
+        game.tick(5000);
+        assertNotSwapped();
+        assert.equal(game.fx.length, 0);
+      }
+    }
+    run('--set preset klingon');
+    assert.match(game.lastChat(), /klingon.* is not a value preset accepts/);
+    run('--set preset none', [], 'p1');
+    assert.match(game.lastChat(), /Only the GM/);
+    assert.equal(game.saved().originFx, 'glow-magic');
+  });
+
   test('--save refuses a wrong option, nothing to save, and players', () => {
     run('--save --origin-fx nova-fire --travel-time soon');
     assert.match(game.lastChat(), /Nothing was saved/);

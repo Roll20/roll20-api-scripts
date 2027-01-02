@@ -259,7 +259,7 @@ export function buildDeckHtml(locale) {
     btn('buttons.menu', '--menu', false),
     btn('buttons.settings', '--settings'),
     btn('buttons.help', '--help'),
-    btn('buttons.savePreset', `--save --preset ${presetQuery}`),
+    btn('buttons.savePreset', `--set preset ${presetQuery} --settings`),
     btn('buttons.installMacro', '--install-macro'),
     btn('buttons.checkSettings', '--check-settings'),
   ];
