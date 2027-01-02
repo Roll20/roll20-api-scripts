@@ -154,15 +154,40 @@ function getLiveTokenPair(token1Id, token2Id) {
 }
 
 /**
- * Resolves live tokens and handles missing-token failures consistently.
+ * Puts back whichever token is left when the other one was deleted mid-swap.
  *
- * @param {{token1Id:string, token2Id:string, msg:object}} context Token ids and message context.
+ * @param {object} context Token IDs and starting positions, and the starting
+ *   layers when the swap hides the tokens.
+ * @returns {void}
+ */
+function returnSurvivor({ token1Id, token2Id, pos1, pos2, layer1, layer2 }) {
+  for (const [id, { left, top }, layer] of [
+    [token1Id, pos1, layer1],
+    [token2Id, pos2, layer2],
+  ]) {
+    const token = getObj('graphic', id);
+    if (!token) {
+      continue;
+    }
+    token.set({ left, top });
+    if (layer) {
+      token.set({ layer });
+    }
+  }
+}
+
+/**
+ * Resolves live tokens. When one is gone, cancels the swap and puts the other
+ * one back where it started.
+ *
+ * @param {object} context Token IDs, starting positions and layers, and the message.
  * @param {(tokens:{token1:object, token2:object})=>void} callback Work to execute when tokens are live.
  * @returns {boolean} True when callback ran; false when tokens were missing.
  */
 function withLiveTokens(context, callback) {
   const livePair = getLiveTokenPair(context.token1Id, context.token2Id);
   if (!livePair) {
+    returnSurvivor(context);
     refuse(context.msg, 'cancelled');
     return false;
   }
@@ -254,6 +279,7 @@ function animateTravel(token1, token2, pos1, pos2, durationMs, msg, onComplete) 
 
   const token1Id = token1.get('_id');
   const token2Id = token2.get('_id');
+  const context = { token1Id, token2Id, pos1, pos2, msg };
   // Roll20 can coalesce very frequent token updates. Use paced, fixed steps so
   // travel visibly spans the configured duration.
   const maxTickMs = 120;
@@ -271,7 +297,7 @@ function animateTravel(token1, token2, pos1, pos2, durationMs, msg, onComplete) 
     const nextToken2Top = pos2.top + (pos1.top - pos2.top) * progress;
 
     if (
-      !withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+      !withLiveTokens(context, ({ token1: liveToken1, token2: liveToken2 }) => {
         liveToken1.set({ left: nextToken1Left, top: nextToken1Top });
         liveToken2.set({ left: nextToken2Left, top: nextToken2Top });
       })
@@ -305,9 +331,10 @@ function animateTravel(token1, token2, pos1, pos2, durationMs, msg, onComplete) 
 export function performSwap(token1, token2, pos1, pos2, msg, onVerified, onFailed) {
   const token1Id = token1.get('_id');
   const token2Id = token2.get('_id');
+  const context = { token1Id, token2Id, pos1, pos2, msg };
 
   if (
-    !withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+    !withLiveTokens(context, ({ token1: liveToken1, token2: liveToken2 }) => {
       liveToken1.set({ left: pos2.left, top: pos2.top });
       liveToken2.set({ left: pos1.left, top: pos1.top });
     })
@@ -322,6 +349,7 @@ export function performSwap(token1, token2, pos1, pos2, msg, onVerified, onFaile
   const verifyThenFinalize = () => {
     const livePair = getLiveTokenPair(token1Id, token2Id);
     if (!livePair) {
+      returnSurvivor(context);
       refuse(msg, 'cancelled');
       if (typeof onFailed === 'function') {
         onFailed();
@@ -422,27 +450,19 @@ function runInvisibleTravelPhase(context) {
   const layer1 = token1.get('layer');
   const layer2 = token2.get('layer');
 
-  // Puts back whichever token is left, if the other one was deleted while both
-  // were hidden on the GM layer.
-  const showSurvivor = () => {
-    getObj('graphic', token1Id)?.set({ layer: layer1 });
-    getObj('graphic', token2Id)?.set({ layer: layer2 });
-  };
+  const swap = { token1Id, token2Id, pos1, pos2, layer1, layer2, msg };
 
   const revealThenFx = () => {
-    const bothThere = withLiveTokens({ token1Id, token2Id, msg }, (live) => {
+    withLiveTokens(swap, (live) => {
       // Restore layer — tokens appear at their new positions with no render artifact.
       live.token1.set({ layer: layer1 });
       live.token2.set({ layer: layer2 });
       setTimeout(() => scheduleDestinationFx(pos1, pos2, destinationFx, 0), revealRenderBufferMs);
     });
-    if (!bothThere) {
-      showSurvivor();
-    }
   };
 
   const doMove = () => {
-    const bothThere = withLiveTokens({ token1Id, token2Id, msg }, (live) => {
+    withLiveTokens(swap, (live) => {
       // Tokens are on the GM layer so the position change is invisible to players.
       live.token1.set({ left: pos2.left, top: pos2.top });
       live.token2.set({ left: pos1.left, top: pos1.top });
@@ -454,15 +474,12 @@ function runInvisibleTravelPhase(context) {
         revealThenFx();
       }
     });
-    if (!bothThere) {
-      showSurvivor();
-    }
   };
 
   // Moving to gmlayer removes tokens from the player canvas instantly — no
   // position-change flash, unlike baseOpacity which Roll20 ignores on move renders.
   if (
-    !withLiveTokens({ token1Id, token2Id, msg }, ({ token1: liveToken1, token2: liveToken2 }) => {
+    !withLiveTokens(swap, ({ token1: liveToken1, token2: liveToken2 }) => {
       liveToken1.set({ layer: 'gmlayer' });
       liveToken2.set({ layer: 'gmlayer' });
     })

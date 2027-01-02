@@ -110,7 +110,7 @@ describe('effects and timings', () => {
     assert.equal(game.fx.filter((f) => f.type === 'glow-magic').length, 4);
   });
 
-  test('a token deleted during a hidden swap does not leave the other on the GM layer', () => {
+  test('a token deleted during a hidden swap sends the other back to its place and layer', () => {
     for (const wait of [600, 790]) {
       const g = createSandbox();
       g.ready();
@@ -120,6 +120,7 @@ describe('effects and timings', () => {
       g.goblin.remove();
       g.tick(5000);
       assert.equal(g.hero.get('layer'), 'objects', `deleted after ${wait} ms`);
+      assert.deepEqual(at(g.hero), HERO, `deleted after ${wait} ms`);
       assert.match(g.lastChat(), /Swap cancelled/);
     }
   });
@@ -131,6 +132,26 @@ describe('effects and timings', () => {
     game.tick(5000);
     assert.match(game.lastChat(), /Swap cancelled/);
     assert.equal(game.chat.filter((m) => /cancelled/.test(m.text)).length, 1);
+  });
+
+  test('a token deleted on the way, or before the last step, sends the other back', () => {
+    for (const wait of [500, 2500]) {
+      for (const [gone, left, start] of [
+        ['goblin', 'hero', HERO],
+        ['hero', 'goblin', GOBLIN],
+      ]) {
+        const g = createSandbox();
+        g.ready();
+        g.command('!swap-tokens --travel-time 2 --swap-delay 1', [g.hero, g.goblin]);
+        g.tick(wait);
+        assert.notDeepEqual(at(g[left]), start, 'it had moved');
+        g[gone].remove();
+        g.tick(5000);
+        assert.deepEqual(at(g[left]), start, `${gone} deleted after ${wait} ms`);
+        assert.equal(g[left].get('layer'), 'objects');
+        assert.match(g.lastChat(), /Swap cancelled/);
+      }
+    }
   });
 
   test('a token deleted before the first step cancels the swap', () => {
