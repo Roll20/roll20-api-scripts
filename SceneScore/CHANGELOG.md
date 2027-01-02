@@ -6,13 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [1.2.0] - 2027-01-01
 
+Four sound channels, so that each listener can set how loud music, ambience, effects and voices are for them.
+
 ### Added
 
 - **Channels**: each sound is on the Music, Ambience, Effects or Voice channel, which the GM can change on the playlist's card. Sounds in background playlists start on Music, and sounds in effect playlists on Effects. With version 1.2.0 of the extension, each listener can set how loud each channel is for them.
 - Every voice recording of Parley is on the Voice channel, also when it is in no playlist. Parley is a separate, optional Roll20 Mod that the GM adds to the game. It is not a browser extension. This needs a version of Parley that lists its voices. A channel the GM chooses for the sound still comes first.
 - The Help handout says what to do if YouTube shows adverts to someone with YouTube Premium.
 
+### Fixed
+
+- In Hebrew, chat cards and messages run right to left, as the handouts do, and commands and code stay left to right.
+- `!scenescore set language` refuses words that are not languages, such as `constructor`.
+
 ## [1.1.0] - 2027-01-01
+
+Room for bigger games, with more playlists and triggers.
 
 ### Changed
 
