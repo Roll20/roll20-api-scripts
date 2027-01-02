@@ -1,14 +1,21 @@
 {
-  "name": "swap-token-positions",
-  "version": "2.1.0",
+  "name": "swaptokenpositions-roll20",
+  "version": "2.2.0",
+  "description": "Roll20 API Mod that swaps the positions of two tokens, with optional effects, presets and timings.",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "rollup -c",
-    "watch": "rollup -c -w"
+    "build": "node scripts/build.mjs",
+    "set-version": "node scripts/bump-version.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "coverage": "node scripts/coverage.mjs",
+    "format": "prettier --write \"SwapTokenPositions.js\" \"rollup.config.js\" \"src/**/*.js\" \"tests/**/*.mjs\" \"*.md\" \"scripts/**/*.mjs\"",
+    "sync-locales": "node scripts/sync-locales.mjs",
+    "regenerate-locales": "node scripts/sync-locales.mjs --regenerate"
   },
   "devDependencies": {
-    "prettier": "^3.8.3",
-    "rollup": "^4.52.5"
+    "prettier": "^3.5.3",
+    "rollup": "^4.34.8"
   }
 }
