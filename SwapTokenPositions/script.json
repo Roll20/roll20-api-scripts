@@ -1,13 +1,47 @@
 {
   "name": "SwapTokenPositions",
   "script": "SwapTokenPositions.js",
-  "version": "2.1.0",
-  "description": "Allows GMs and players to quickly swap the positions of two selected tokens on the same page using a staged FX pipeline (origin, travel, destination), presets, and persistent defaults.\r\n\r\nFor instructions see the *Help: SwapTokenPositions* Handout in game, or run `!swap-tokens --help` in game, or visit [SwapTokenPositions Forum Thread](https://app.roll20.net/forum/post/xxxxxxxx/swap-token-positions-api-script).",
+  "version": "2.2.0",
+  "description": "# SwapTokenPositions\n\nTwo tokens on the same page change places with one command, with optional effects as they go. GMs and players can both use it.\n\n* Select two tokens and press a button in the menu, or type `!swap-tokens`.\n* Presets: portal, lightning, shadow, fire, magic and transport.\n* Choose the effects and waits for every swap in Settings, or for one swap with options.\n* Swap tokens by name or ID in macros. The GM decides which players may do this.\n* Menus, cards and handouts in 24 languages.\n\nType `!swap-tokens --menu` for the menu, or open the **SwapTokenPositions - Command Deck** handout. Full instructions are in the **SwapTokenPositions - Help** handout.\n\n[How-to video](https://youtu.be/h6vKrvqYICg) | [Forum thread](https://app.roll20.net/forum/permalink/12847872/)",
   "authors": "MidNiteShadow7",
   "roll20userid": "16506286",
   "useroptions": [
     {
+      "name": "language",
+      "displayname": "Language",
+      "type": "select",
+      "options": [
+        "af",
+        "ca",
+        "zh-TW",
+        "cs",
+        "da",
+        "nl",
+        "en-US",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "he",
+        "hu",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "pt-PT",
+        "pt-BR",
+        "ru",
+        "es",
+        "sv",
+        "tr",
+        "uk"
+      ],
+      "default": "en-US",
+      "description": "Language for menus, cards and handouts."
+    },
+    {
       "name": "origin-fx",
+      "displayname": "Origin effect",
       "type": "select",
       "options": [
         "none",
@@ -58,10 +92,11 @@
         "glow-death"
       ],
       "default": "none",
-      "description": "Point FX used at both origin positions before travel stage."
+      "description": "Effect shown where both tokens start."
     },
     {
       "name": "travel-fx",
+      "displayname": "Travel effect",
       "type": "select",
       "options": [
         "none",
@@ -76,10 +111,11 @@
         "beam-lightning"
       ],
       "default": "none",
-      "description": "Beam FX used during travel stage between the two positions."
+      "description": "Beam shown between the two tokens."
     },
     {
       "name": "destination-fx",
+      "displayname": "Destination effect",
       "type": "select",
       "options": [
         "none",
@@ -130,44 +166,61 @@
         "glow-death"
       ],
       "default": "none",
-      "description": "Point FX used at both destination positions after swap."
+      "description": "Effect shown where both tokens arrive."
     },
     {
       "name": "origin-time",
+      "displayname": "Wait after the origin effect",
       "type": "number",
       "default": "0",
-      "description": "Seconds to wait after origin FX before continuing (0-10)."
+      "description": "Seconds, 0 to 10."
     },
     {
       "name": "travel-time",
+      "displayname": "Travel time",
       "type": "number",
       "default": "0",
-      "description": "Travel animation duration in seconds (0-10)."
+      "description": "Seconds the tokens take to move, 0 to 10."
     },
     {
       "name": "travel-mode",
+      "displayname": "Tokens while travelling",
       "type": "select",
-      "options": ["normal", "invisible"],
+      "options": [
+        "normal",
+        "invisible"
+      ],
       "default": "normal",
-      "description": "Controls whether tokens remain visible during travel stage."
+      "description": "normal keeps the tokens visible while they travel; invisible hides them."
     },
     {
       "name": "destination-time",
+      "displayname": "Wait before the destination effect",
       "type": "number",
       "default": "0",
-      "description": "Additional wait before destination FX is shown in seconds (0-10)."
+      "description": "Seconds, 0 to 10."
     },
     {
       "name": "swap-delay",
+      "displayname": "Wait before the swap",
       "type": "number",
       "default": "0",
-      "description": "Additional delay between origin and travel stages in seconds (0-10)."
+      "description": "Seconds between the travel and the swap, 0 to 10."
     },
     {
       "name": "destination-delay",
+      "displayname": "Extra wait before the destination effect",
       "type": "number",
       "default": "0",
-      "description": "Additional delay before destination FX is shown in seconds (0-10)."
+      "description": "Seconds added to the wait before the destination effect, 0 to 10."
+    },
+    {
+      "name": "showReadyMessage",
+      "displayname": "Show the ready message at load",
+      "type": "checkbox",
+      "value": "true",
+      "checked": "",
+      "description": "Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts."
     }
   ],
   "dependencies": [],
@@ -179,8 +232,21 @@
     "graphic.layer": "read,write",
     "graphic.name": "read",
     "graphic.subtype": "read",
-    "Campaign.playerpageid": "read"
+    "Campaign.playerpageid": "read",
+    "player.displayname": "read",
+    "macro.name": "read,write",
+    "macro.action": "write",
+    "macro.visibleto": "write",
+    "handout.name": "read,write",
+    "handout.notes": "write",
+    "handout.avatar": "read,write",
+    "handout.inplayerjournals": "write",
+    "handout.controlledby": "write"
   },
   "conflicts": [],
-  "previousversions": ["2.0.0", "1.0.0"]
+  "previousversions": [
+    "2.1.0",
+    "2.0.0",
+    "1.0.0"
+  ]
 }
