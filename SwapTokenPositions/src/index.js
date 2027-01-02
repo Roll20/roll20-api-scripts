@@ -1,27 +1,27 @@
-import {
-  SCRIPT_NAME,
-  SWAP_TOKEN_POSITIONS_LAST_UPDATED,
-  SWAP_TOKEN_POSITIONS_VERSION,
-} from "./constants.js";
-import { handleSwapTokens } from "./commands.js";
-import { whisperGM } from "./messages.js";
-import { initializeState, validateSettings } from "./state.js";
+import { handleInput, reportBadSettings } from './commands.js';
+import { SCRIPT_LAST_UPDATED, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
+import { installHandouts } from './journals.js';
+import { sendStartMessage } from './ready.js';
+import { applyGlobalConfig, initialiseState } from './state.js';
 
 /**
- * Boots the script when Roll20 signals API readiness.
- * Initializes state, performs validation, logs status, and registers chat handlers.
+ * Starts the Mod: loads the settings, writes the handouts and greets the GM
+ * (the first time only, unless the ready message is turned on).
  *
  * @returns {void}
  */
-on("ready", () => {
-  initializeState();
-  validateSettings(true);
-  log(
-    `-=> ${SCRIPT_NAME} v${SWAP_TOKEN_POSITIONS_VERSION} [Updated: ${SWAP_TOKEN_POSITIONS_LAST_UPDATED}] <=-`,
-  );
-  whisperGM(
-    `<strong>MOD READY</strong> (v${SWAP_TOKEN_POSITIONS_VERSION})`,
-    "Script Ready",
-  );
-  on("chat:message", handleSwapTokens);
-});
+function start() {
+  initialiseState();
+  applyGlobalConfig();
+  reportBadSettings(null);
+  try {
+    installHandouts();
+  } catch (err) {
+    log(`${SCRIPT_NAME}: could not write the handouts: ${err?.message || err}`);
+  }
+  log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
+  sendStartMessage();
+  on('chat:message', handleInput);
+}
+
+on('ready', start);

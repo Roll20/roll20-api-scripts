@@ -1,172 +1,162 @@
+// Persistent state: state.SwapTokenPositions. The settings sit at its top
+// level, as they have since 1.0.0, next to the Mod's own notes (notices).
+
 import {
-  ALLOWED_POINT_FX,
-  ALLOWED_TOKEN_INPUT_ACCESS_MODES,
-  ALLOWED_TRAVEL_FX,
-  ALLOWED_TRAVEL_MODES,
-  DELAY_MAX,
-  DELAY_MIN,
-  FACTORY_DEFAULTS,
+  DEFAULT_SETTINGS,
+  SCRIPT_VERSION,
+  SETTING_CHOICES,
+  STATE_KEY,
+  TIME_KEYS,
   TIME_MAX,
   TIME_MIN,
-} from "./constants.js";
-import { whisperGM, whisperGMError, whisperGMSuccess } from "./messages.js";
+  USEROPTIONS,
+} from './constants.js';
+import { getLocale, normalizeLocale } from './i18n.js';
+import { isRecord, parseBoolean, parseSeconds, toText } from './utils.js';
 
 /**
- * Ensures persisted script settings exist and backfills missing keys with defaults.
+ * Returns fresh default settings.
+ *
+ * @returns {object} Settings.
+ */
+function defaults() {
+  return { ...DEFAULT_SETTINGS, tokenInputUsers: [] };
+}
+
+/**
+ * Loads the persistent state, filling in anything missing. Saved values are
+ * kept as they are, so findBadSettings can report a damaged one.
  *
  * @returns {void}
  */
-export function initializeState() {
-  if (!state.SwapTokenPositions) {
-    state.SwapTokenPositions = {};
-  }
-  for (const [key, value] of Object.entries(FACTORY_DEFAULTS)) {
-    if (state.SwapTokenPositions[key] === undefined) {
-      state.SwapTokenPositions[key] = value;
-    }
-  }
+export function initialiseState() {
+  const saved = isRecord(state[STATE_KEY]) ? state[STATE_KEY] : {};
+  const notices = isRecord(saved.notices) ? saved.notices : {};
+  state[STATE_KEY] = {
+    ...defaults(),
+    ...saved,
+    version: SCRIPT_VERSION,
+    // installed: the welcome card has been shown (see ready.js).
+    notices: { installed: false, useroptions: {}, ...notices },
+  };
 }
 
 /**
- * Retrieves persisted script settings from Roll20 state.
+ * Returns the persistent state, creating it when missing.
  *
- * @returns {object} Effective script settings object.
+ * @returns {object} State branch, which holds the settings too.
  */
-export function getSettings() {
-  return state.SwapTokenPositions;
-}
-
-/**
- * Renders the current persisted settings to GM chat.
- *
- * @returns {void}
- */
-export function showSettings() {
-  const settings = getSettings();
-
-  const userListLine =
-    settings.tokenInputAccess === 'selected-users'
-      ? `<strong>Token Input Users:</strong> ${formatTokenInputUsers(settings.tokenInputUsers)}<br>`
-      : '';
-
-  const settingsMsg = [
-    `<strong>Origin FX:</strong> ${settings.originFx}<br>`,
-    `<strong>Travel FX:</strong> ${settings.travelFx}<br>`,
-    `<strong>Travel Mode:</strong> ${settings.travelMode}<br>`,
-    `<strong>Destination FX:</strong> ${settings.destinationFx}<br>`,
-    `<strong>Origin Time:</strong> ${settings.originTime}s<br>`,
-    `<strong>Travel Time:</strong> ${settings.travelTime}s<br>`,
-    `<strong>Destination Time:</strong> ${settings.destinationTime}s<br>`,
-    `<strong>Swap Delay:</strong> ${settings.swapDelay}s<br>`,
-    `<strong>Destination Delay:</strong> ${settings.destinationDelay}s<br>`,
-    `<strong>Token Input Access:</strong> ${settings.tokenInputAccess}<br>`,
-    userListLine,
-  ].join('');
-  whisperGM(settingsMsg, 'Persistent Settings', 'left');
-}
-
-/**
- * Formats a list of player IDs as human-readable names with ID fallback.
- *
- * @param {string[]} ids Player ID array from persistent state.
- * @returns {string} Comma-separated display names, or "(none)" when empty.
- */
-function formatTokenInputUsers(ids) {
-  if (!ids || ids.length === 0) {
-    return '(none)';
+export function getState() {
+  if (!isRecord(state[STATE_KEY]) || !isRecord(state[STATE_KEY].notices)) {
+    initialiseState();
   }
-  return ids
-    .map((id) => {
-      const player = getObj('player', id);
-      return player ? `${player.get('_displayname')} (${id})` : id;
-    })
-    .join(', ');
+  return state[STATE_KEY];
 }
 
 /**
- * Resets persisted script settings to factory defaults.
+ * Returns the GM's language.
+ *
+ * @returns {string} Locale code.
+ */
+export function getLang() {
+  return getLocale(getState().language);
+}
+
+/**
+ * Turns typed or One-Click input into a setting's value.
+ *
+ * @param {string} key Setting name.
+ * @param {*} raw Input.
+ * @returns {*} Value, or null when the setting does not accept it.
+ */
+function readValue(key, raw) {
+  if (key === 'language') {
+    return normalizeLocale(toText(raw)) || null;
+  }
+  if (key === 'showReadyMessage') {
+    return parseBoolean(raw);
+  }
+  if (TIME_KEYS.includes(key)) {
+    return parseSeconds(raw, TIME_MIN, TIME_MAX);
+  }
+  const value = toText(raw).toLowerCase();
+  return SETTING_CHOICES[key]?.includes(value) ? value : null;
+}
+
+/**
+ * Changes a setting after checking its value.
+ *
+ * @param {string} key Setting name.
+ * @param {*} raw New value.
+ * @returns {boolean} True when the value was accepted.
+ */
+export function setSetting(key, raw) {
+  const value = readValue(key, raw);
+  if (value === null) {
+    return false;
+  }
+  getState()[key] = value;
+  return true;
+}
+
+/**
+ * Puts every setting back to its default.
  *
  * @returns {void}
  */
 export function resetSettings() {
-  state.SwapTokenPositions = { ...FACTORY_DEFAULTS };
-  whisperGM(
-    "<strong>Settings reset to factory defaults.</strong>",
-    "Settings Reset",
-  );
-  showSettings();
+  Object.assign(getState(), defaults());
 }
 
 /**
- * Validates persisted settings for supported FX values and timing ranges.
+ * Lists the saved settings whose value is not valid.
  *
- * @param {boolean} [silentOnSuccess=false] When true, success output is suppressed.
- * @returns {boolean} True when settings are valid; otherwise false.
+ * @returns {string[]} Setting names.
  */
-export function validateSettings(silentOnSuccess = false) {
-  const settings = getSettings();
-  const errors = [];
-
-  if (!ALLOWED_TOKEN_INPUT_ACCESS_MODES.includes(settings.tokenInputAccess)) {
-    errors.push(`Token Input Access '${settings.tokenInputAccess}' is no longer valid.`);
-  }
-  if (
-    !Array.isArray(settings.tokenInputUsers) ||
-    settings.tokenInputUsers.some((entry) => typeof entry !== 'string' || entry.length === 0)
-  ) {
-    errors.push('Token Input Users contains invalid entries.');
-  }
-
-  if (!ALLOWED_POINT_FX.includes(settings.originFx)) {
-    errors.push(`Origin FX '${settings.originFx}' is no longer valid.`);
-  }
-  if (!ALLOWED_TRAVEL_FX.includes(settings.travelFx)) {
-    errors.push(`Travel FX '${settings.travelFx}' is no longer valid.`);
-  }
-  if (!ALLOWED_TRAVEL_MODES.includes(settings.travelMode)) {
-    errors.push(`Travel Mode '${settings.travelMode}' is no longer valid.`);
-  }
-  if (!ALLOWED_POINT_FX.includes(settings.destinationFx)) {
-    errors.push(`Destination FX '${settings.destinationFx}' is no longer valid.`);
-  }
-
-  const timingFields = [
-    { key: "originTime", label: "Origin Time", min: TIME_MIN, max: TIME_MAX },
-    { key: "travelTime", label: "Travel Time", min: TIME_MIN, max: TIME_MAX },
-    {
-      key: "destinationTime",
-      label: "Destination Time",
-      min: TIME_MIN,
-      max: TIME_MAX,
-    },
-    { key: "swapDelay", label: "Swap Delay", min: DELAY_MIN, max: DELAY_MAX },
-    {
-      key: "destinationDelay",
-      label: "Destination Delay",
-      min: DELAY_MIN,
-      max: DELAY_MAX,
-    },
-  ];
-
-  for (const { key, label, min, max } of timingFields) {
-    const value = settings[key];
-    if (typeof value !== "number" || value < min || value > max) {
-      errors.push(`${label} (${value}) is out of range (${min}-${max}).`);
+export function findBadSettings() {
+  const saved = getState();
+  return Object.keys(DEFAULT_SETTINGS).filter((key) => {
+    if (key === 'tokenInputUsers') {
+      const users = saved[key];
+      return !Array.isArray(users) || users.some((id) => typeof id !== 'string' || id === '');
     }
-  }
+    return (
+      typeof saved[key] !== typeof DEFAULT_SETTINGS[key] || readValue(key, saved[key]) === null
+    );
+  });
+}
 
-  if (errors.length > 0) {
-    const errorMsg = [
-      "<strong>Validation Issues Found:</strong><br>",
-      errors.map((error) => `&bull; ${error}`).join("<br>"),
-      "<br><em>Try running <code>!swap-tokens --reset-settings</code> to fix these issues.</em>",
-    ].join("");
-    whisperGMError(errorMsg, "Settings Validation");
-    return false;
+/**
+ * Applies the One-Click useroptions when the GM has changed them. Roll20 sends
+ * every option at every start, so the last value seen is remembered; otherwise
+ * a change made in chat would be lost at each restart.
+ *
+ * An option seen for the first time only replaces a setting that is still at
+ * its default: versions before 2.2.0 never read these options, so a saved
+ * setting must win over them.
+ *
+ * @returns {void}
+ */
+export function applyGlobalConfig() {
+  if (typeof globalconfig === 'undefined' || !isRecord(globalconfig)) {
+    return;
   }
-
-  if (!silentOnSuccess) {
-    whisperGMSuccess("All persistent settings are valid.", "Settings Validation");
+  const branch = globalconfig[STATE_KEY.toLowerCase()] || globalconfig[STATE_KEY];
+  if (!isRecord(branch)) {
+    return;
   }
-  return true;
+  const options = isRecord(branch.useroptions) ? branch.useroptions : branch;
+  const saved = getState();
+  const seen = saved.notices.useroptions;
+  for (const [name, key] of Object.entries(USEROPTIONS)) {
+    if (!(name in options) || options[name] === seen[name]) {
+      continue;
+    }
+    if (name in seen || saved[key] === DEFAULT_SETTINGS[key]) {
+      // Roll20 sends an unticked checkbox as an empty string
+      const isUnticked = key === 'showReadyMessage' && toText(options[name]) === '';
+      setSetting(key, isUnticked ? false : options[name]);
+    }
+    seen[name] = options[name];
+  }
 }

@@ -1,10 +1,9 @@
+// Works out how one swap looks: the saved settings, then a preset, then the
+// old options, then the options typed with the command.
+
+import { whisperError, whisperWarning } from './chat.js';
 import {
-  ALLOWED_POINT_FX,
   ALLOWED_PRESETS,
-  ALLOWED_TRAVEL_FX,
-  ALLOWED_TRAVEL_MODES,
-  DELAY_MAX,
-  DELAY_MIN,
   FLAG_DESTINATION_DELAY,
   FLAG_DESTINATION_FX,
   FLAG_DESTINATION_TIME,
@@ -20,216 +19,122 @@ import {
   FLAG_TRAVEL_MODE,
   FLAG_TRAVEL_TIME,
   FX_PRESETS,
+  SETTING_CHOICES,
+  SWAP_KEYS,
+  TIME_KEYS,
   TIME_MAX,
   TIME_MIN,
-} from "./constants.js";
-import { whisperSender, whisperSenderError } from "./messages.js";
-import {
-  parseFloatFlag,
-  parseStringFlag,
-  processNumericFlags,
-  processStringFlags,
-} from "./parsers.js";
-import { getSettings } from "./state.js";
+} from './constants.js';
+import { t } from './i18n.js';
+import { parseWordFlag } from './parsers.js';
+import { getLang, getState } from './state.js';
+import { parseSeconds } from './utils.js';
+
+const LEGACY_MODES = { beams: 'lightning', transport: 'transport' };
+
+// Options from version 1 and what replaced them.
+const LEGACY_FLAGS = [
+  [FLAG_LEGACY_BEAM_FX, '--beam-fx', 'travelFx', '--travel-fx'],
+  [FLAG_LEGACY_BURST_FX, '--burst-fx', 'destinationFx', '--destination-fx'],
+  [FLAG_LEGACY_DURATION, '--duration', 'swapDelay', '--swap-delay'],
+];
+
+const FLAGS = [
+  [FLAG_ORIGIN_FX, '--origin-fx', 'originFx'],
+  [FLAG_TRAVEL_FX, '--travel-fx', 'travelFx'],
+  [FLAG_TRAVEL_MODE, '--travel-mode', 'travelMode'],
+  [FLAG_DESTINATION_FX, '--destination-fx', 'destinationFx'],
+  [FLAG_ORIGIN_TIME, '--origin-time', 'originTime'],
+  [FLAG_TRAVEL_TIME, '--travel-time', 'travelTime'],
+  [FLAG_DESTINATION_TIME, '--destination-time', 'destinationTime'],
+  [FLAG_SWAP_DELAY, '--swap-delay', 'swapDelay'],
+  [FLAG_DESTINATION_DELAY, '--destination-delay', 'destinationDelay'],
+];
 
 /**
- * Applies deprecated flags to the active config while emitting compatibility warnings.
+ * Reads one option into the swap's look, or whispers what is wrong with it.
  *
- * @param {object} msg Roll20 chat message object.
- * @param {object} config Mutable config object.
- * @param {{valid:number, invalid:number}} updateTracker Valid/invalid counters.
+ * @param {object} ctx Command context (see buildSwapConfig).
+ * @param {RegExp} flag Option to look for.
+ * @param {string} name Option as typed, for messages.
+ * @param {string} key Setting it changes.
  * @returns {void}
  */
-export function applyLegacyFlags(msg, config, updateTracker) {
-  const content = msg.content;
-  const legacyModeToPreset = {
-    beams: "lightning",
-    transport: "transport",
-  };
-
-  const modeResult = parseStringFlag(
-    content,
-    FLAG_LEGACY_MODE,
-    Object.keys(legacyModeToPreset),
-  );
-
-  if (modeResult.found) {
-    if (modeResult.valid) {
-      const mappedPreset = legacyModeToPreset[modeResult.value];
-      whisperSender(
-        msg,
-        `<code>--mode</code> is deprecated. Use <code>--preset ${mappedPreset}</code> instead.`,
-        "Deprecated Flag",
-        "left",
-      );
-      Object.assign(config, FX_PRESETS[mappedPreset]);
-      updateTracker.valid++;
-    } else {
-      updateTracker.invalid++;
-      whisperSenderError(
-        msg,
-        `Invalid value for deprecated <code>--mode</code>: '${modeResult.value}'.<br><br>Valid: ${Object.keys(legacyModeToPreset).join(", ")}`,
-        "Invalid Input",
-      );
-    }
-  }
-
-  const fxMappings = [
-    {
-      flag: FLAG_LEGACY_BEAM_FX,
-      key: "travelFx",
-      allowed: ALLOWED_TRAVEL_FX,
-      oldName: "--beam-fx",
-      newName: "--travel-fx",
-    },
-    {
-      flag: FLAG_LEGACY_BURST_FX,
-      key: "destinationFx",
-      allowed: ALLOWED_POINT_FX,
-      oldName: "--burst-fx",
-      newName: "--destination-fx",
-    },
-  ];
-
-  for (const { flag, key, allowed, oldName, newName } of fxMappings) {
-    const result = parseStringFlag(content, flag, allowed);
-    if (!result.found) {
-      continue;
-    }
-    whisperSender(
-      msg,
-      `<code>${oldName}</code> is deprecated. Use <code>${newName}</code> instead.`,
-      "Deprecated Flag",
-      "left",
-    );
-    if (result.valid) {
-      config[key] = result.value;
-      updateTracker.valid++;
-    } else {
-      updateTracker.invalid++;
-      whisperSenderError(
-        msg,
-        `Invalid value for deprecated <code>${oldName}</code>: '${result.value}'.<br><br>Valid: ${allowed.join(", ")}`,
-        "Invalid Input",
-      );
-    }
-  }
-
-  const durationResult = parseFloatFlag(content, FLAG_LEGACY_DURATION, DELAY_MIN, DELAY_MAX);
-  if (durationResult.found) {
-    whisperSender(
-      msg,
-      "<code>--duration</code> is deprecated. Use <code>--swap-delay</code> instead.",
-      "Deprecated Flag",
-      "left",
-    );
-    if (durationResult.valid) {
-      config.swapDelay = durationResult.value;
-      updateTracker.valid++;
-    } else {
-      updateTracker.invalid++;
-      whisperSenderError(
-        msg,
-        `Invalid value for deprecated <code>--duration</code>: must be between ${DELAY_MIN} and ${DELAY_MAX} seconds.`,
-        "Invalid Input",
-      );
-    }
-  }
-}
-
-/**
- * Applies a preset configuration layer when the preset flag is present.
- *
- * @param {object} msg Roll20 chat message object.
- * @param {string} content Full command content.
- * @param {object} config Mutable config object.
- * @param {{valid:number, invalid:number}} updateTracker Valid/invalid counters.
- * @returns {void}
- */
-export function applyPresetLayer(msg, content, config, updateTracker) {
-  const presetResult = parseStringFlag(content, FLAG_PRESET, ALLOWED_PRESETS);
-  if (!presetResult.found) {
+function applyFlag(ctx, flag, name, key) {
+  const typed = parseWordFlag(ctx.content, flag);
+  if (typed === null) {
     return;
   }
-  if (presetResult.valid) {
-    Object.assign(config, FX_PRESETS[presetResult.value]);
-    updateTracker.valid++;
-  } else {
-    updateTracker.invalid++;
-    whisperSenderError(
-      msg,
-      `Invalid preset: '${presetResult.value}'.<br><br>Valid presets: ${ALLOWED_PRESETS.join(", ")}`,
-      "Invalid Input",
-    );
+  if (TIME_KEYS.includes(key)) {
+    const seconds = parseSeconds(typed, TIME_MIN, TIME_MAX);
+    if (seconds === null) {
+      ctx.refuse(t('errors.range', ctx.lang, { option: name, min: TIME_MIN, max: TIME_MAX }));
+      return;
+    }
+    ctx.accept({ [key]: seconds });
+    return;
   }
+  ctx.choose(name, typed, SETTING_CHOICES[key], (value) => ({ [key]: value }));
 }
 
 /**
- * Builds the final swap configuration by layering settings, preset, and explicit flags.
+ * Works out the look of a swap.
  *
  * @param {object} msg Roll20 chat message object.
- * @param {{valid:number, invalid:number}} updateTracker Valid/invalid counters.
- * @returns {object} Effective swap configuration.
+ * @returns {{config: object, valid: number, invalid: number}} The look, and how many
+ *   options were accepted and refused.
  */
-export function buildSwapConfig(msg, updateTracker) {
-  const content = msg.content;
-  const config = { ...getSettings() };
+export function buildSwapConfig(msg) {
+  const lang = getLang();
+  const saved = getState();
+  const result = {
+    config: Object.fromEntries(SWAP_KEYS.map((key) => [key, saved[key]])),
+    valid: 0,
+    invalid: 0,
+  };
+  const ctx = {
+    content: msg.content,
+    lang,
+    accept(values) {
+      Object.assign(result.config, values);
+      result.valid++;
+    },
+    refuse(text) {
+      result.invalid++;
+      whisperError(msg.playerid, text);
+    },
+    choose(option, typed, choices, toValues) {
+      const value = typed.toLowerCase();
+      if (choices.includes(value)) {
+        ctx.accept(toValues(value));
+        return;
+      }
+      ctx.refuse(t('errors.invalid', lang, { value: typed, option, choices: choices.join(', ') }));
+    },
+  };
+  const deprecated = (old, replacement) =>
+    whisperWarning(msg.playerid, t('messages.deprecated', lang, { old, new: replacement }));
 
-  applyPresetLayer(msg, content, config, updateTracker);
-  applyLegacyFlags(msg, config, updateTracker);
+  const preset = parseWordFlag(msg.content, FLAG_PRESET);
+  if (preset !== null) {
+    ctx.choose('--preset', preset, ALLOWED_PRESETS, (name) => FX_PRESETS[name]);
+  }
 
-  const fxFlags = [
-    {
-      flag: FLAG_ORIGIN_FX,
-      key: "originFx",
-      allowed: ALLOWED_POINT_FX,
-      label: "Origin FX",
-    },
-    {
-      flag: FLAG_TRAVEL_FX,
-      key: "travelFx",
-      allowed: ALLOWED_TRAVEL_FX,
-      label: "Travel FX",
-    },
-    {
-      flag: FLAG_TRAVEL_MODE,
-      key: "travelMode",
-      allowed: ALLOWED_TRAVEL_MODES,
-      label: "Travel Mode",
-    },
-    {
-      flag: FLAG_DESTINATION_FX,
-      key: "destinationFx",
-      allowed: ALLOWED_POINT_FX,
-      label: "Destination FX",
-    },
-  ];
-  processStringFlags(content, fxFlags, config, updateTracker, msg);
-
-  const timeFlags = [
-    { flag: FLAG_ORIGIN_TIME, key: "originTime", label: "Origin Time", min: TIME_MIN, max: TIME_MAX },
-    { flag: FLAG_TRAVEL_TIME, key: "travelTime", label: "Travel Time", min: TIME_MIN, max: TIME_MAX },
-    {
-      flag: FLAG_DESTINATION_TIME,
-      key: "destinationTime",
-      label: "Destination Time",
-      min: TIME_MIN,
-      max: TIME_MAX,
-    },
-  ];
-  processNumericFlags(content, timeFlags, parseFloatFlag, config, updateTracker, msg);
-
-  const delayFlags = [
-    { flag: FLAG_SWAP_DELAY, key: "swapDelay", label: "Swap Delay", min: DELAY_MIN, max: DELAY_MAX },
-    {
-      flag: FLAG_DESTINATION_DELAY,
-      key: "destinationDelay",
-      label: "Destination Delay",
-      min: DELAY_MIN,
-      max: DELAY_MAX,
-    },
-  ];
-  processNumericFlags(content, delayFlags, parseFloatFlag, config, updateTracker, msg);
-
-  return config;
+  const mode = parseWordFlag(msg.content, FLAG_LEGACY_MODE);
+  if (mode !== null) {
+    ctx.choose('--mode', mode, Object.keys(LEGACY_MODES), (name) => {
+      deprecated('--mode', `--preset ${LEGACY_MODES[name]}`);
+      return FX_PRESETS[LEGACY_MODES[name]];
+    });
+  }
+  for (const [flag, old, key, replacement] of LEGACY_FLAGS) {
+    if (parseWordFlag(msg.content, flag) !== null) {
+      deprecated(old, replacement);
+      applyFlag(ctx, flag, old, key);
+    }
+  }
+  for (const [flag, name, key] of FLAGS) {
+    applyFlag(ctx, flag, name, key);
+  }
+  return result;
 }
